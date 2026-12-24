@@ -3,6 +3,15 @@
 Zero FastAPI or database dependencies; safe to import and run standalone.
 """
 
+from app.engine.analyzer import analyze_video, extract_blackspot_snapshots
+from app.engine.annotator import (
+    draw_hud_overlay,
+    resolve_ffmpeg_bin,
+    resolve_ffprobe_bin,
+    save_blackspot_snapshot,
+    transcode_to_h264,
+)
+from app.engine.benchmarks import compute_benchmarks
 from app.engine.contracts import (
     DEFAULT_POSTED_SPEED_KMH,
     DEFAULT_STATIC_OUTPUT_PREFIX,
@@ -23,6 +32,22 @@ from app.engine.contracts import (
     format_output_url,
     normalize_geo_timeline,
 )
+from app.engine.cv_detector import (
+    DEFAULT_SAMPLE_FPS,
+    DetectedBox,
+    FrameCVAnalysis,
+    ObjectDetector,
+    RawDetection,
+    VisibilityMetrics,
+    YOLOv8Detector,
+    aggregate_second_cv,
+    analyze_frame_cv,
+    compute_sampling_step,
+    estimate_visibility,
+    map_raw_detection,
+    needs_sign_warning,
+    resolve_default_yolo_weights,
+)
 from app.engine.safe_speed import (
     CV_CONFIDENCE_FALLBACK_THRESHOLD,
     SafeSpeedEvaluation,
@@ -42,10 +67,15 @@ __all__ = [
     "BenchmarkRow",
     "CV_CONFIDENCE_FALLBACK_THRESHOLD",
     "DEFAULT_POSTED_SPEED_KMH",
+    "DEFAULT_SAMPLE_FPS",
     "DEFAULT_STATIC_OUTPUT_PREFIX",
+    "DetectedBox",
+    "FrameCVAnalysis",
     "GeoTimelinePoint",
     "GpsSource",
     "NormalizedGeoTimeline",
+    "ObjectDetector",
+    "RawDetection",
     "RiskLevel",
     "RoadCondition",
     "SafeSpeedEvaluation",
@@ -55,16 +85,33 @@ __all__ = [
     "VALID_GPS_SOURCES",
     "VALID_RISK_LEVELS",
     "VALID_ROAD_CONDITIONS",
+    "VisibilityMetrics",
+    "YOLOv8Detector",
+    "aggregate_second_cv",
+    "analyze_frame_cv",
+    "analyze_video",
     "classify_risk_level",
+    "compute_benchmarks",
     "compute_curve_safe_speed_kmh",
     "compute_hazard_multiplier",
     "compute_polyline_distance_km",
+    "compute_sampling_step",
     "compute_sight_distance_safe_speed_kmh",
+    "draw_hud_overlay",
+    "estimate_visibility",
     "evaluate_normalized_timeline",
     "evaluate_safe_speed",
     "evaluate_timeline_point",
+    "extract_blackspot_snapshots",
     "format_output_url",
+    "map_raw_detection",
+    "needs_sign_warning",
     "normalize_geo_timeline",
+    "resolve_default_yolo_weights",
+    "resolve_ffmpeg_bin",
+    "resolve_ffprobe_bin",
+    "save_blackspot_snapshot",
     "summarize_timeline",
+    "transcode_to_h264",
     "visibility_score_to_ssd_m",
 ]
