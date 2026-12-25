@@ -106,12 +106,7 @@ def test_geo_corridors_and_presets_contract() -> None:
         corridors_resp = client.get("/api/v1/geo/corridors")
         assert corridors_resp.status_code == 200
         payload = corridors_resp.json()
-        if isinstance(payload, dict) and "corridors" in payload:
-            pytest.xfail(
-                "Tanishq routes/geo.py returns {'corridors': [{'id','center','polyline'}]} "
-                "instead of list[CorridorItem] (corridor_id, start_lat/lon, end_lat/lon, polyline)."
-            )
-        assert isinstance(payload, list)
+        assert isinstance(payload, list) and len(payload) >= 1
         for item in payload:
             schemas.CorridorItem(**item)
 
@@ -166,14 +161,11 @@ def test_live_upload_e2e_with_real_engine(
         assert annotated.is_file() and annotated.stat().st_size > 0
 
         map_resp = client.get(f"/api/v1/audits/{job_id}/map")
-        assert map_resp.status_code == 200
-        map_payload = map_resp.json()
-        if "route_polyline" in map_payload and "segments" not in map_payload:
-            pytest.xfail(
-                "Tanishq routes/geo.py /audits/{job_id}/map still returns Day-1 mock "
-                "(route_polyline, blackspots.id/peak_excess_kmh) instead of MapResponse."
-            )
-        schemas.MapResponse(**map_payload)
+        assert map_resp.status_code == 200, map_resp.text
+        map_model = schemas.MapResponse(**map_resp.json())
+        assert map_model.job_id == job_id
+        assert len(map_model.center) == 2
+        assert len(map_model.segments) >= 1
 
 
 def test_tanishq_adapter_normalizers() -> None:
