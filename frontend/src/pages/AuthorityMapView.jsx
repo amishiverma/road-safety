@@ -231,7 +231,9 @@ export default function AuthorityMapView({
                       <div className="space-y-1.5 p-3">
                         <div className="num-tab flex items-center justify-between text-xs font-semibold">
                           <span>{bs.blackspot_id}</span>
-                          <span className="text-[#C92A2A]">+{bs.peak_excess_kmh} km/h</span>
+                          <span className="text-[#C92A2A]">
+                            +{bs.peak_speed_excess_kmh ?? bs.peak_excess_kmh ?? 0} km/h
+                          </span>
                         </div>
                         <p className="text-xs font-semibold leading-snug">{bs.primary_cause}</p>
                         <button
@@ -287,7 +289,7 @@ export default function AuthorityMapView({
                     {selectedBlackspot.blackspot_id}
                   </span>
                   <span className="text-[#C92A2A] dark:text-[#FCA5A5]">
-                    +{selectedBlackspot.peak_excess_kmh} km/h
+                    +{selectedBlackspot.peak_speed_excess_kmh ?? selectedBlackspot.peak_excess_kmh ?? 0} km/h
                   </span>
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-snug text-[#111315] dark:text-[#F4F4F5]">

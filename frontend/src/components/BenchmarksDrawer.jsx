@@ -38,7 +38,8 @@ export default function BenchmarksDrawer({ open, onClose }) {
       setError(null)
       try {
         const data = await fetchBenchmarks()
-        if (active) setBenchmarks(Array.isArray(data) ? data : [])
+        const list = Array.isArray(data) ? data : data?.conditions ?? []
+        if (active) setBenchmarks(list)
       } catch (err) {
         if (active) setError(err?.message || 'Failed to load model benchmarks')
       } finally {
@@ -105,8 +106,11 @@ export default function BenchmarksDrawer({ open, onClose }) {
 
           {!loading &&
             !error &&
-            benchmarks.map((row) => {
+            (benchmarks || []).map((row) => {
               const meta = getConditionMeta(row.condition)
+              const signRecall = row.sign_recall ?? row.sign_recall_pct ?? 0
+              const vruPrecision = row.vru_precision ?? row.vru_precision_pct ?? 0
+              const notes = row.notes ?? row.failure_mode ?? ''
               return (
                 <div
                   key={row.condition}
@@ -125,15 +129,17 @@ export default function BenchmarksDrawer({ open, onClose }) {
                   </div>
 
                   <div className="space-y-2.5">
-                    <MetricBar label="Traffic Sign Recall" value={row.sign_recall_pct} colorHex="#15803D" />
-                    <MetricBar label="VRU Detection Precision" value={row.vru_precision_pct} colorHex="#D95D39" />
+                    <MetricBar label="Traffic Sign Recall" value={signRecall} colorHex="#15803D" />
+                    <MetricBar label="VRU Detection Precision" value={vruPrecision} colorHex="#D95D39" />
                     <MetricBar label="Honest Fallback Rate" value={row.fallback_rate_pct} colorHex="#B45309" />
                   </div>
 
-                  <p className="border-t border-black/[0.06] pt-2 text-xs leading-relaxed text-[#52525B] dark:border-white/10 dark:text-[#A1A1AA]">
-                    <span className="font-semibold text-[#161618] dark:text-[#E4E4E7]">Failure Mode: </span>
-                    {row.failure_mode}
-                  </p>
+                  {notes && (
+                    <p className="border-t border-black/[0.06] pt-2 text-xs leading-relaxed text-[#52525B] dark:border-white/10 dark:text-[#A1A1AA]">
+                      <span className="font-semibold text-[#161618] dark:text-[#E4E4E7]">Failure Mode: </span>
+                      {notes}
+                    </p>
+                  )}
                 </div>
               )
             })}
