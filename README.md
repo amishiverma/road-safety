@@ -1,4 +1,4 @@
-# SafeTrace
+# SurakshaTrace
 
 **AI + Physics Road Safety Auditing & Dynamic Safe Speed ($V_{safe}$) Platform**  
 *IIT Madras (CoERS / RBG Labs) Road Safety Hackathon 2027 — Theme 1: Safer Speeds on Rural Roads and Highways*
@@ -15,7 +15,7 @@
 
 Static posted speed limits fail on Indian rural highways and ghat corridors: **60 km/h feels safe in clear daylight, until a blind horizontal curve, oncoming LED high-beam glare, or monsoon spray cuts stopping sight distance in half.**
 
-**SafeTrace** transforms standard dashcam `.mp4` footage (with optional `.csv`/`.gpx` GNSS logs) into:
+**SurakshaTrace** transforms standard dashcam `.mp4` footage (with optional `.csv`/`.gpx` GNSS logs) into:
 1. Second-by-second **Dynamic Safe Speed ($V_{safe}$)** telemetry grounded in IRC road geometry and live environmental visibility.
 2. Evidence-backed blackspot clusters with JPEG frame snapshots and **DDHI (Data-Driven Hyperlocal Interventions)** bills of quantities priced in **INR (`₹`)**.
 3. A print-ready **District Road Safety Committee (DRSC)** executive brief.
@@ -28,7 +28,7 @@ Static posted speed limits fail on Indian rural highways and ghat corridors: **6
 |---|---|---|
 | **CV & Visibility Scoring** | Detects VRU/road hazards & quantifies sight degradation | Lazy-loaded `YOLOv8n` (2–3 FPS sampling, shoulder proximity tagging, `no_sign_warning`) paired with OpenCV luminance, contrast, headlight glare bloom, and blur/fog/rain metrics (`visibility_score` 0–100, `condition`, `cv_confidence`). |
 | **IRC-73 / IRC-38 & SSD Physics** | Computes deterministic dynamic safe speed ($V_{safe}$) | Horizontal curve formula $V = 3.6\sqrt{gR(e+f)}$ ($e = 0.07$, $f = 0.15$ dry / $0.10$ wet under `is_wet_or_low_vis`), exact Stopping Sight Distance solver ($t_r = 2.5\text{ s}$), and VRU/cattle/unmarked-junction multipliers. |
-| **Honest Graceful Fallback** | Prevents AI hallucinations in adverse conditions | When glare or rain drives `cv_confidence < 0.45`, SafeTrace explicitly flags **`Honest Fallback Active`** and anchors $V_{safe}$ purely on conservative road geometry & wet-road friction. |
+| **Honest Graceful Fallback** | Prevents AI hallucinations in adverse conditions | When glare or rain drives `cv_confidence < 0.45`, SurakshaTrace explicitly flags **`Honest Fallback Active`** and anchors $V_{safe}$ purely on conservative road geometry & wet-road friction. |
 | **Dual-Mode GPS** | Works with or without dashcam GNSS telemetry | Uses real `.csv`/`.gpx` GPS tracks when supplied (`gps_source: "real"`), or falls back to **`synthetic_gps_fallback`** (`gps_source: "interpolated"`) along a selected OSM highway corridor. |
 | **DDHI Countermeasure BoQ** | Converts hazards into funded engineering fixes | Clusters critical intervals with saved JPEG evidence (`snapshot_url`), classifies severity (`SAFE` / `CAUTION` / `CRITICAL`), and outputs prioritized MoRTH/IRC interventions with `₹` INR cost estimates. |
 
