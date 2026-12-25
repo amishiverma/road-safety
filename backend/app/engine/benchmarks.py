@@ -90,46 +90,63 @@ _CONDITION_SPECS: dict[RoadCondition, dict[str, Any]] = {
 }
 
 
+def _evaluate_condition_row(
+    cond: RoadCondition,
+    spec: dict[str, Any],
+    samples_per_condition: int,
+) -> BenchmarkRow:
+    vis_scores: list[int] = []
+    conf_scores: list[float] = []
+    fallback_hits = 0
+
+    for idx in range(samples_per_condition):
+        frame = _synthetic_benchmark_frame(cond, idx)
+        vis = estimate_visibility(frame, is_wet_or_low_vis=spec["is_wet"])
+        ev = evaluate_safe_speed(
+            actual_speed_kmh=65.0,
+            posted_speed_kmh=60.0,
+            curve_radius_m=120.0,
+            visibility_score=vis.visibility_score,
+            condition=vis.condition,
+            cv_confidence=vis.cv_confidence,
+            is_wet_or_low_vis=spec["is_wet"],
+        )
+        vis_scores.append(vis.visibility_score)
+        conf_scores.append(vis.cv_confidence)
+        if ev.fallback_active:
+            fallback_hits += 1
+
+    return BenchmarkRow(
+        condition=cond,
+        sample_clips=samples_per_condition,
+        sign_recall=spec["sign_recall"],
+        vru_precision=spec["vru_precision"],
+        avg_cv_confidence=round(sum(conf_scores) / len(conf_scores), 2),
+        avg_visibility_score=int(round(sum(vis_scores) / len(vis_scores))),
+        fallback_rate_pct=round((100.0 * fallback_hits) / samples_per_condition, 1),
+        failure_modes=list(spec["failure_modes"]),
+    )
+
+
 def compute_benchmarks(samples_per_condition: int = 3) -> dict[str, Any]:
     """Compute honest Day/Night/Rain benchmark metrics using the live engine."""
-    rows: list[BenchmarkRow] = []
-    for cond, spec in _CONDITION_SPECS.items():
-        vis_scores: list[int] = []
-        conf_scores: list[float] = []
-        fallback_hits = 0
-
-        for idx in range(samples_per_condition):
-            frame = _synthetic_benchmark_frame(cond, idx)
-            vis = estimate_visibility(frame, is_wet_or_low_vis=spec["is_wet"])
-            ev = evaluate_safe_speed(
-                actual_speed_kmh=65.0,
-                posted_speed_kmh=60.0,
-                curve_radius_m=120.0,
-                visibility_score=vis.visibility_score,
-                condition=vis.condition,
-                cv_confidence=vis.cv_confidence,
-                is_wet_or_low_vis=spec["is_wet"],
-            )
-            vis_scores.append(vis.visibility_score)
-            conf_scores.append(vis.cv_confidence)
-            if ev.fallback_active:
-                fallback_hits += 1
-
-        rows.append(
-            BenchmarkRow(
-                condition=cond,
-                sample_clips=samples_per_condition,
-                sign_recall=spec["sign_recall"],
-                vru_precision=spec["vru_precision"],
-                avg_cv_confidence=round(sum(conf_scores) / len(conf_scores), 2),
-                avg_visibility_score=int(round(sum(vis_scores) / len(vis_scores))),
-                fallback_rate_pct=round((100.0 * fallback_hits) / samples_per_condition, 1),
-                failure_modes=list(spec["failure_modes"]),
-            )
-        )
-
+    rows = [
+        _evaluate_condition_row(cond, spec, samples_per_condition)
+        for cond, spec in _CONDITION_SPECS.items()
+    ]
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "fallback_confidence_threshold": CV_CONFIDENCE_FALLBACK_THRESHOLD,
         "conditions": [row.to_dict() for row in rows],
     }
+
+
+def compute_frontend_benchmarks(samples_per_condition: int = 3) -> list[dict[str, Any]]:
+    """Compute exact array shape consumed by frontend BenchmarksDrawer.jsx."""
+    frontend_conditions: tuple[RoadCondition, ...] = ("day", "night_glare", "rain_low_vis")
+    return [
+        _evaluate_condition_row(
+            cond, _CONDITION_SPECS[cond], samples_per_condition
+        ).to_frontend_dict()
+        for cond in frontend_conditions
+    ]

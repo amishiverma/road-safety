@@ -376,7 +376,7 @@ class AuditEngineResult:
 class BenchmarkRow:
     """Model honesty benchmark row for GET /api/v1/benchmarks."""
 
-    condition: RoadCondition
+    condition: RoadCondition | Literal["day_rural"]
     sample_clips: int
     sign_recall: float
     vru_precision: float
@@ -385,6 +385,34 @@ class BenchmarkRow:
     fallback_rate_pct: float
     failure_modes: list[str]
 
+    @property
+    def sign_recall_pct(self) -> float:
+        return round(self.sign_recall * 100.0, 1)
+
+    @property
+    def vru_precision_pct(self) -> float:
+        return round(self.vru_precision * 100.0, 1)
+
+    @property
+    def failure_mode(self) -> str:
+        return "; ".join(self.failure_modes) if self.failure_modes else ""
+
     def to_dict(self) -> dict[str, Any]:
-        """Serialize to JSON-compatible dict."""
-        return asdict(self)
+        """Serialize to JSON-compatible dict including frontend pct aliases."""
+        data = asdict(self)
+        data["sign_recall_pct"] = self.sign_recall_pct
+        data["vru_precision_pct"] = self.vru_precision_pct
+        data["failure_mode"] = self.failure_mode
+        return data
+
+    def to_frontend_dict(self) -> dict[str, Any]:
+        """Serialize exact shape expected by frontend BenchmarksDrawer.jsx."""
+        return {
+            "condition": "day_rural" if self.condition == "day" else self.condition,
+            "sign_recall_pct": self.sign_recall_pct,
+            "vru_precision_pct": self.vru_precision_pct,
+            "avg_cv_confidence": self.avg_cv_confidence,
+            "avg_visibility_score": self.avg_visibility_score,
+            "fallback_rate_pct": self.fallback_rate_pct,
+            "failure_mode": self.failure_mode,
+        }

@@ -11,7 +11,7 @@ from app.engine.annotator import (
     save_blackspot_snapshot,
     transcode_to_h264,
 )
-from app.engine.benchmarks import compute_benchmarks
+from app.engine.benchmarks import compute_benchmarks, compute_frontend_benchmarks
 from app.engine.contracts import (
     DEFAULT_POSTED_SPEED_KMH,
     DEFAULT_STATIC_OUTPUT_PREFIX,
@@ -93,6 +93,7 @@ __all__ = [
     "classify_risk_level",
     "compute_benchmarks",
     "compute_curve_safe_speed_kmh",
+    "compute_frontend_benchmarks",
     "compute_hazard_multiplier",
     "compute_polyline_distance_km",
     "compute_sampling_step",

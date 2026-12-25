@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Sequence
 
 from app.engine.analyzer import analyze_video
-from app.engine.benchmarks import compute_benchmarks
+from app.engine.benchmarks import compute_benchmarks, compute_frontend_benchmarks
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -36,7 +36,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--benchmarks",
         action="store_true",
-        help="Print Day/Night/Rain benchmark JSON and exit",
+        help="Print frontend-compatible Day/Night/Rain benchmark JSON array and exit",
+    )
+    parser.add_argument(
+        "--benchmarks-detailed",
+        action="store_true",
+        help="Print detailed 4-condition benchmark wrapper JSON and exit",
     )
     return parser
 
@@ -45,8 +50,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.benchmarks:
+    if args.benchmarks_detailed:
         print(json.dumps(compute_benchmarks(), indent=2))
+        return 0
+
+    if args.benchmarks:
+        print(json.dumps(compute_frontend_benchmarks(), indent=2))
         return 0
 
     if not args.video or not args.geo:

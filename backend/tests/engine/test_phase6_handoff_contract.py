@@ -102,6 +102,17 @@ def test_cli_benchmarks_stdout_is_valid_json(capsys: object) -> None:
     rc = cli_main(["--benchmarks"])
     assert rc == 0
     captured = capsys.readouterr()  # type: ignore[attr-defined]
-    data = json.loads(captured.out)
+    frontend_rows = json.loads(captured.out)
+    assert isinstance(frontend_rows, list)
+    assert [row["condition"] for row in frontend_rows] == [
+        "day_rural",
+        "night_glare",
+        "rain_low_vis",
+    ]
+
+    rc_det = cli_main(["--benchmarks-detailed"])
+    assert rc_det == 0
+    captured_det = capsys.readouterr()  # type: ignore[attr-defined]
+    data = json.loads(captured_det.out)
     assert len(data["conditions"]) == 4
     assert compute_benchmarks()["fallback_confidence_threshold"] == 0.45
