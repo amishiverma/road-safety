@@ -28,15 +28,19 @@ export function resolveAssetUrl(url) {
 function normalizeBenchmarks(data) {
   const list = Array.isArray(data) ? data : data?.conditions ?? []
   return list.map((item) => {
-    const signRecall = item.sign_recall ?? item.sign_recall_pct ?? 0
-    const vruPrecision = item.vru_precision ?? item.vru_precision_pct ?? 0
+    const rawSign = Number(item.sign_recall_pct ?? item.sign_recall ?? 0)
+    const rawVru = Number(item.vru_precision_pct ?? item.vru_precision ?? 0)
+    const signRecallPct = item.sign_recall_pct != null ? rawSign : rawSign <= 1 ? Number((rawSign * 100).toFixed(1)) : rawSign
+    const vruPrecisionPct = item.vru_precision_pct != null ? rawVru : rawVru <= 1 ? Number((rawVru * 100).toFixed(1)) : rawVru
     const notes = item.notes ?? item.failure_mode ?? ''
+    const fallbackRate = Number(item.fallback_rate_pct ?? 0)
     return {
       ...item,
-      sign_recall_pct: signRecall,
-      sign_recall: signRecall,
-      vru_precision_pct: vruPrecision,
-      vru_precision: vruPrecision,
+      sign_recall_pct: signRecallPct,
+      sign_recall: signRecallPct,
+      vru_precision_pct: vruPrecisionPct,
+      vru_precision: vruPrecisionPct,
+      fallback_rate_pct: fallbackRate,
       failure_mode: notes,
       notes,
     }

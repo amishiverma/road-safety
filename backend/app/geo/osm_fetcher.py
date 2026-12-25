@@ -2,7 +2,6 @@ import os
 import json
 import math
 import hashlib
-import osmnx as ox
 
 # Constants
 CACHE_DIR = os.path.join(os.path.dirname(__file__), "../../storage/outputs")
@@ -84,6 +83,8 @@ def fetch_osm_corridor(lat, lon, radius=500):
 
     print(f"Fetching OSM data from network for {lat}, {lon}...")
     try:
+        import osmnx as ox
+
         # Fetch road network
         G = ox.graph_from_point((lat, lon), dist=radius, network_type='drive')
         

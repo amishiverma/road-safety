@@ -109,8 +109,11 @@ export function getConditionMeta(condition) {
   switch (condition) {
     case 'night_glare':
       return { label: 'Night Glare', short: 'Night', accent: '#3F3F46' }
+    case 'night_clear':
+      return { label: 'Night Clear', short: 'Night', accent: '#3F3F46' }
     case 'rain_low_vis':
       return { label: 'Rain / Low Vis', short: 'Rain', accent: '#475569' }
+    case 'day':
     case 'day_rural':
     default:
       return { label: 'Day Rural', short: 'Day', accent: '#15803D' }

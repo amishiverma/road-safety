@@ -77,6 +77,7 @@ class TimelinePoint(BaseModel):
     condition: str
     cv_confidence: float
     fallback_active: bool
+    is_wet_or_low_vis: bool = False
     synthetic_gps_fallback: bool = False
     detections: list[str] = Field(default_factory=list)
     risk_level: Literal["SAFE", "CAUTION", "CRITICAL"]
@@ -87,6 +88,8 @@ class TelemetryResponse(BaseModel):
     title: str
     video_url: str
     gps_source: Literal["real", "interpolated"] = "real"
+    synthetic_gps_fallback: bool = False
+    is_wet_or_low_vis: bool = False
     summary: TelemetrySummary
     timeline: list[TimelinePoint]
 
@@ -139,6 +142,10 @@ class BenchmarkConditionMetric(BaseModel):
     avg_cv_confidence: float
     fallback_activation_condition: str
     notes: str
+    sign_recall_pct: Optional[float] = None
+    vru_precision_pct: Optional[float] = None
+    fallback_rate_pct: Optional[float] = None
+    failure_mode: Optional[str] = None
 
 
 class BenchmarksResponse(BaseModel):

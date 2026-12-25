@@ -35,6 +35,9 @@ import {
 } from '../utils/formatters.js'
 
 const CLIP_LABELS = {
+  preset_01_day_rural: 'NH-16 Day Curve',
+  preset_02_night_glare: 'NH-48 Night Glare',
+  preset_03_rain_low_vis: 'SH-1 Monsoon Rain',
   preset_satara_rural: 'Satara Rural (70mai)',
   'preset-ecr-night': 'ECR Night Glare',
   'preset-nh44-rain': 'NH-44 Monsoon Rain',

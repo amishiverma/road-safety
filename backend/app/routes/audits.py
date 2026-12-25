@@ -51,6 +51,13 @@ _DEFAULT_BENCHMARKS = BenchmarksResponse(
                 "Reliable sign and VRU detection in daylight; IRC curve geometry "
                 "remains primary speed bound when cv_confidence < 0.45."
             ),
+            sign_recall_pct=88.0,
+            vru_precision_pct=86.0,
+            fallback_rate_pct=2.8,
+            failure_mode=(
+                "Reliable sign and VRU detection in daylight; IRC curve geometry "
+                "remains primary speed bound when cv_confidence < 0.45."
+            ),
         ),
         BenchmarkConditionMetric(
             condition="night_glare",
@@ -62,6 +69,13 @@ _DEFAULT_BENCHMARKS = BenchmarksResponse(
                 "Oncoming headlamp glare reduces sign recall and VRU precision; "
                 "conservative IRC/geometry fallback activates automatically when cv_confidence < 0.45."
             ),
+            sign_recall_pct=58.0,
+            vru_precision_pct=61.0,
+            fallback_rate_pct=31.4,
+            failure_mode=(
+                "Oncoming headlamp glare reduces sign recall and VRU precision; "
+                "conservative IRC/geometry fallback activates automatically when cv_confidence < 0.45."
+            ),
         ),
         BenchmarkConditionMetric(
             condition="rain_low_vis",
@@ -70,6 +84,13 @@ _DEFAULT_BENCHMARKS = BenchmarksResponse(
             avg_cv_confidence=0.47,
             fallback_activation_condition="cv_confidence < 0.45",
             notes=(
+                "Rain streaks and wet windshield haze degrade detection confidence; "
+                "wet-friction caps and fallback speed limits trigger when cv_confidence < 0.45."
+            ),
+            sign_recall_pct=64.0,
+            vru_precision_pct=67.0,
+            fallback_rate_pct=42.7,
+            failure_mode=(
                 "Rain streaks and wet windshield haze degrade detection confidence; "
                 "wet-friction caps and fallback speed limits trigger when cv_confidence < 0.45."
             ),
@@ -279,6 +300,8 @@ def get_audit_telemetry(job_id: str) -> TelemetryResponse:
         title=audit["title"],
         video_url=audit["video_url"],
         gps_source=audit["gps_source"],
+        synthetic_gps_fallback=bool(audit.get("synthetic_gps_fallback", False)),
+        is_wet_or_low_vis=bool(audit.get("is_wet_or_low_vis", False)),
         summary=audit["summary"],
         timeline=audit["timeline"] or [],
     )
@@ -310,17 +333,26 @@ def get_benchmarks() -> BenchmarksResponse:
 
             engine_data = compute_benchmarks()
             threshold = engine_data.get("fallback_confidence_threshold", 0.45)
-            conditions = [
-                BenchmarkConditionMetric(
-                    condition=str(row["condition"]),
-                    sign_recall=float(row["sign_recall"]),
-                    vru_precision=float(row["vru_precision"]),
-                    avg_cv_confidence=float(row["avg_cv_confidence"]),
-                    fallback_activation_condition=f"cv_confidence < {threshold}",
-                    notes="; ".join(row.get("failure_modes") or []),
+            conditions = []
+            for row in engine_data.get("conditions", []):
+                cond_name = "day_rural" if row["condition"] == "day" else str(row["condition"])
+                sign_recall = float(row["sign_recall"])
+                vru_precision = float(row["vru_precision"])
+                notes = "; ".join(row.get("failure_modes") or [])
+                conditions.append(
+                    BenchmarkConditionMetric(
+                        condition=cond_name,
+                        sign_recall=sign_recall,
+                        vru_precision=vru_precision,
+                        avg_cv_confidence=float(row["avg_cv_confidence"]),
+                        fallback_activation_condition=f"cv_confidence < {threshold}",
+                        notes=notes,
+                        sign_recall_pct=float(row.get("sign_recall_pct", round(sign_recall * 100.0, 1))),
+                        vru_precision_pct=float(row.get("vru_precision_pct", round(vru_precision * 100.0, 1))),
+                        fallback_rate_pct=float(row.get("fallback_rate_pct", 0.0)),
+                        failure_mode=str(row.get("failure_mode") or notes),
+                    )
                 )
-                for row in engine_data.get("conditions", [])
-            ]
             if conditions:
                 return BenchmarksResponse(conditions=conditions)
         except Exception as exc:

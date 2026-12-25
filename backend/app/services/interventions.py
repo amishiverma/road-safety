@@ -22,7 +22,7 @@ def _match_intervention(cause_upper: str) -> tuple[str, int, str]:
             32000,
             "25-35% reduction in night curve overspeeding",
         )
-    if any(k in cause_upper for k in ("CURVE", "SPEED_EXCESS", "OVERSPEED")):
+    if any(k in cause_upper for k in ("CURVE", "SPEED_EXCESS", "OVERSPEED", "SPEEDING")):
         return (
             "Retro-reflective Chevron Boards + Transverse Bar Markings",
             18000,

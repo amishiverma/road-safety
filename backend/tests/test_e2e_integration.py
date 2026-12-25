@@ -155,6 +155,11 @@ def test_live_upload_e2e_with_real_engine(
         bench_model = schemas.BenchmarksResponse(**bench_resp.json())
         assert len(bench_model.conditions) >= 3
         assert all("0.45" in c.fallback_activation_condition for c in bench_model.conditions)
+        assert all(
+            c.sign_recall_pct is not None and c.sign_recall_pct > 1.0
+            for c in bench_model.conditions
+        )
+        assert all(c.fallback_rate_pct is not None for c in bench_model.conditions)
 
         # Also confirm annotated video file exists on disk in temp storage
         annotated = live_env["storage"] / "outputs" / f"{job_id}_annotated.mp4"
@@ -204,3 +209,38 @@ def test_tanishq_adapter_normalizers() -> None:
     assert bs_model.peak_speed_excess_kmh == 18.5
     assert bs_model.severity == "HIGH"
     assert bs_model.snapshot_url is None
+
+
+def test_corridor_id_and_wet_flag_flow_end_to_end(
+    live_env: dict[str, Path], tmp_path: Path
+) -> None:
+    """Verify corridor_id coordinates and is_wet_or_low_vis propagate to telemetry."""
+    video_file = _write_tiny_mp4(tmp_path / "wet_corridor.mp4")
+
+    with TestClient(app) as client:
+        corridors = client.get("/api/v1/geo/corridors").json()
+        nh16 = next(c for c in corridors if c["corridor_id"] == "nh16_odisha")
+        assert 20.0 <= nh16["start_lat"] <= 21.0
+        assert 85.0 <= nh16["start_lon"] <= 86.5
+
+        with video_file.open("rb") as vf:
+            upload_resp = client.post(
+                "/api/v1/audits/upload",
+                data={
+                    "title": "NH-48 Wet Corridor",
+                    "corridor_id": "nh48_mumbai_pune",
+                    "assumed_speed_kmh": "68",
+                    "is_wet_or_low_vis": "true",
+                },
+                files={"video": ("wet_corridor.mp4", vf, "video/mp4")},
+            )
+        assert upload_resp.status_code == 202
+        job_id = upload_resp.json()["job_id"]
+
+        tel = client.get(f"/api/v1/audits/{job_id}/telemetry").json()
+        tel_model = schemas.TelemetryResponse(**tel)
+        assert tel_model.is_wet_or_low_vis is True
+        assert tel_model.synthetic_gps_fallback is True
+        assert all(pt.is_wet_or_low_vis is True for pt in tel_model.timeline)
+        assert 18.7 <= tel_model.timeline[0].lat <= 18.8
+        assert 73.3 <= tel_model.timeline[0].lon <= 73.5

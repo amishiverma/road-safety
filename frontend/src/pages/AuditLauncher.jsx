@@ -25,6 +25,18 @@ import { BRAND } from '../config/brand.js'
 import { extractYouTubeId, formatTimeSec, getConditionMeta } from '../utils/formatters.js'
 
 const PRESET_META = {
+  preset_01_day_rural: {
+    region: 'Odisha · NH-16 Rural Corridor',
+    blurb: 'Pre-computed daylight rural highway segment with sharp curve speed excess and missing warning signage.',
+  },
+  preset_02_night_glare: {
+    region: 'Maharashtra · NH-48 Mumbai–Pune',
+    blurb: 'Night corridor impacted by oncoming LED high-beam glare triggering Honest Fallback on geometry + weather.',
+  },
+  preset_03_rain_low_vis: {
+    region: 'Kerala · SH-1 Monsoon Corridor',
+    blurb: 'Heavy monsoon rain and spray reducing stopping sight distance and wet pavement friction.',
+  },
   preset_satara_rural: {
     region: 'MAHARASHTRA · KARAD–SATARA RURAL ROAD',
     blurb: 'Real 70mai dashcam feed off highway into village arch, blind tree-covered curve (R=65m), and undivided VRU conflict zones.',

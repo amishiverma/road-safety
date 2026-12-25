@@ -147,6 +147,48 @@ def _normalize_geo_point(
     }
 
 
+def _resolve_corridor_endpoints(
+    corridor_id: Optional[str],
+    start_coords: Optional[list[float]],
+    end_coords: Optional[list[float]],
+) -> tuple[float, float, float, float]:
+    """Resolve start/end coordinates from explicit args, corridor_id, or defaults."""
+    if start_coords and len(start_coords) == 2 and end_coords and len(end_coords) == 2:
+        return (
+            float(start_coords[0]),
+            float(start_coords[1]),
+            float(end_coords[0]),
+            float(end_coords[1]),
+        )
+
+    if corridor_id:
+        try:
+            from app.routes.geo import get_corridor_by_id
+
+            corridor = get_corridor_by_id(corridor_id)
+            if corridor is not None:
+                return (
+                    float(corridor.start_lat),
+                    float(corridor.start_lon),
+                    float(corridor.end_lat),
+                    float(corridor.end_lon),
+                )
+        except Exception as exc:
+            logger.warning("Failed to resolve corridor_id=%s (%s)", corridor_id, exc)
+
+    if start_coords and len(start_coords) == 2:
+        start_lat, start_lon = float(start_coords[0]), float(start_coords[1])
+    else:
+        start_lat, start_lon = DEFAULT_START_COORDS
+
+    if end_coords and len(end_coords) == 2:
+        end_lat, end_lon = float(end_coords[0]), float(end_coords[1])
+    else:
+        end_lat, end_lon = start_lat + 0.012, start_lon + 0.010
+
+    return start_lat, start_lon, end_lat, end_lon
+
+
 def _run_geo_stage(
     video_path: str,
     gps_path: Optional[str],
@@ -158,15 +200,9 @@ def _run_geo_stage(
     is_wet_or_low_vis: bool = False,
 ) -> tuple[dict[str, Any], str, bool]:
     """Build geo timeline via Tanishq's app.geo.gps_matcher, or deterministic stub fallback."""
-    if start_coords and len(start_coords) == 2:
-        start_lat, start_lon = float(start_coords[0]), float(start_coords[1])
-    else:
-        start_lat, start_lon = DEFAULT_START_COORDS
-
-    if end_coords and len(end_coords) == 2:
-        end_lat, end_lon = float(end_coords[0]), float(end_coords[1])
-    else:
-        end_lat, end_lon = start_lat + 0.012, start_lon + 0.010
+    start_lat, start_lon, end_lat, end_lon = _resolve_corridor_endpoints(
+        corridor_id, start_coords, end_coords
+    )
 
     if not _is_stub_only():
         try:
@@ -298,6 +334,7 @@ def _normalize_timeline_point(
         "condition": str(pt.get("condition") or "day"),
         "cv_confidence": float(pt.get("cv_confidence", 0.0)),
         "fallback_active": bool(pt.get("fallback_active", False)),
+        "is_wet_or_low_vis": bool(pt.get("is_wet_or_low_vis", False)),
         "synthetic_gps_fallback": bool(
             pt.get("synthetic_gps_fallback", default_synthetic_gps_fallback)
         ),
@@ -739,6 +776,10 @@ def run_audit_pipeline(
             job_id, "processing", 90, "Computing Low-Cost Interventions"
         )
         interventions.recommend_interventions(job_id, blackspots)
+        effective_wet = bool(
+            geo_payload.get("is_wet_or_low_vis", is_wet_or_low_vis)
+            or any(bool(pt.get("is_wet_or_low_vis")) for pt in timeline)
+        )
         database.save_audit_results(
             job_id=job_id,
             video_url=video_url,
@@ -749,6 +790,7 @@ def run_audit_pipeline(
             segments=segments,
             center=center,
             blackspots=blackspots,
+            is_wet_or_low_vis=effective_wet,
         )
 
         database.update_audit_status(job_id, "completed", 100, "Audit Complete")

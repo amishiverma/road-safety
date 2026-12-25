@@ -59,6 +59,7 @@ def init_db() -> None:
                 assumed_speed_kmh REAL NOT NULL DEFAULT 65.0,
                 gps_source TEXT NOT NULL DEFAULT 'real',
                 synthetic_gps_fallback INTEGER NOT NULL DEFAULT 0,
+                is_wet_or_low_vis INTEGER NOT NULL DEFAULT 0,
                 video_url TEXT,
                 summary_json TEXT,
                 timeline_json TEXT,
@@ -68,6 +69,14 @@ def init_db() -> None:
             );
             """
         )
+        cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(audits);").fetchall()
+        }
+        if "is_wet_or_low_vis" not in cols:
+            conn.execute(
+                "ALTER TABLE audits ADD COLUMN is_wet_or_low_vis INTEGER NOT NULL DEFAULT 0;"
+            )
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS blackspots (
@@ -188,6 +197,7 @@ def save_audit_results(
     segments: list[dict[str, Any]],
     center: list[float],
     blackspots: list[dict[str, Any]],
+    is_wet_or_low_vis: bool = False,
 ) -> None:
     """Atomically save computed audit results and replace blackspots for a job."""
     with get_connection() as conn:
@@ -197,6 +207,7 @@ def save_audit_results(
             SET video_url = ?,
                 gps_source = ?,
                 synthetic_gps_fallback = ?,
+                is_wet_or_low_vis = ?,
                 summary_json = ?,
                 timeline_json = ?,
                 segments_json = ?,
@@ -207,6 +218,7 @@ def save_audit_results(
                 video_url,
                 gps_source,
                 int(bool(synthetic_gps_fallback)),
+                int(bool(is_wet_or_low_vis)),
                 json.dumps(summary),
                 json.dumps(timeline),
                 json.dumps(segments),
@@ -229,6 +241,7 @@ def get_audit(job_id: str) -> Optional[dict[str, Any]]:
 
     data = dict(row)
     data["synthetic_gps_fallback"] = bool(data["synthetic_gps_fallback"])
+    data["is_wet_or_low_vis"] = bool(data.get("is_wet_or_low_vis", 0))
     for json_col, target_key in (
         ("summary_json", "summary"),
         ("timeline_json", "timeline"),
@@ -271,6 +284,13 @@ def upsert_preset_audit(preset_data: dict[str, Any]) -> None:
         )
     )
     timeline = preset_data.get("timeline", [])
+    is_wet_or_low_vis = bool(
+        preset_data.get(
+            "is_wet_or_low_vis",
+            any(bool(pt.get("is_wet_or_low_vis")) for pt in timeline)
+            or preset_data.get("condition") == "rain_low_vis",
+        )
+    )
     segments = preset_data.get("segments", [])
     center = preset_data.get("center", list(DEFAULT_CENTER))
     blackspots = preset_data.get("blackspots", [])
@@ -281,9 +301,9 @@ def upsert_preset_audit(preset_data: dict[str, Any]) -> None:
             """
             INSERT INTO audits (
                 job_id, title, status, progress, current_step, error,
-                gps_source, synthetic_gps_fallback, video_url,
+                gps_source, synthetic_gps_fallback, is_wet_or_low_vis, video_url,
                 summary_json, timeline_json, segments_json, center_json, created_at
-            ) VALUES (?, ?, 'completed', 100, 'Audit Complete', NULL, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, 'completed', 100, 'Audit Complete', NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(job_id) DO UPDATE SET
                 title = excluded.title,
                 status = 'completed',
@@ -292,6 +312,7 @@ def upsert_preset_audit(preset_data: dict[str, Any]) -> None:
                 error = NULL,
                 gps_source = excluded.gps_source,
                 synthetic_gps_fallback = excluded.synthetic_gps_fallback,
+                is_wet_or_low_vis = excluded.is_wet_or_low_vis,
                 video_url = excluded.video_url,
                 summary_json = excluded.summary_json,
                 timeline_json = excluded.timeline_json,
@@ -303,6 +324,7 @@ def upsert_preset_audit(preset_data: dict[str, Any]) -> None:
                 title,
                 gps_source,
                 int(synthetic_gps_fallback),
+                int(is_wet_or_low_vis),
                 video_url,
                 json.dumps(summary),
                 json.dumps(timeline),

@@ -18,22 +18,54 @@ INDIAN_CORRIDORS: list[dict[str, Any]] = [
     {
         "id": "nh16_odisha",
         "name": "NH-16 Rural Odisha (Curve)",
-        "center": {"lat": 19.0760, "lon": 72.8777},
-        "polyline": [[19.0760, 72.8777], [19.0765, 72.8777], [19.0765, 72.8782]],
+        "center": {"lat": 20.3003, "lon": 85.8288},
+        "polyline": [
+            [20.2961, 85.8245],
+            [20.2979, 85.8264],
+            [20.2989, 85.8273],
+            [20.3008, 85.8292],
+            [20.3026, 85.8311],
+            [20.3045, 85.8330],
+        ],
     },
     {
         "id": "nh48_mumbai_pune",
         "name": "NH-48 Mumbai-Pune (Night Glare)",
-        "center": {"lat": 18.7500, "lon": 73.4000},
-        "polyline": [[18.750, 73.400], [18.755, 73.405], [18.760, 73.410]],
+        "center": {"lat": 18.7555, "lon": 73.4060},
+        "polyline": [
+            [18.7500, 73.4000],
+            [18.7524, 73.4027],
+            [18.7549, 73.4053],
+            [18.7573, 73.4080],
+            [18.7598, 73.4107],
+            [18.7610, 73.4120],
+        ],
     },
     {
         "id": "sh1_kerala",
         "name": "SH-1 Kerala (Rain/Fog)",
-        "center": {"lat": 9.9312, "lon": 76.2673},
-        "polyline": [[9.9312, 76.2673], [9.9350, 76.2700], [9.9400, 76.2750]],
+        "center": {"lat": 9.9361, "lon": 76.2729},
+        "polyline": [
+            [9.9312, 76.2673],
+            [9.9334, 76.2698],
+            [9.9356, 76.2723],
+            [9.9377, 76.2748],
+            [9.9399, 76.2773],
+            [9.9410, 76.2785],
+        ],
     },
 ]
+
+
+def get_corridor_by_id(corridor_id: str | None) -> CorridorItem | None:
+    """Resolve a corridor_id to its CorridorItem metadata, or None if unknown."""
+    if not corridor_id:
+        return None
+    for idx, item in enumerate(INDIAN_CORRIDORS, start=1):
+        cand_id = str(item.get("corridor_id") or item.get("id") or "")
+        if cand_id == corridor_id:
+            return _to_corridor_item(item, idx)
+    return None
 
 
 def _to_corridor_item(item: dict[str, Any], idx: int) -> CorridorItem:
