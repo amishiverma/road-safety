@@ -125,6 +125,27 @@ def extract_blackspot_snapshots(
     return blackspots
 
 
+def _normalize_geo_point(
+    pt: dict[str, Any],
+    idx: int,
+    default_synthetic_gps_fallback: bool,
+) -> dict[str, Any]:
+    """Normalize a Tanishq geo_timeline dict (time_sec/t_sec) into GeoTimelinePoint shape."""
+    t_raw = pt.get("t_sec", pt.get("time_sec", idx))
+    return {
+        "t_sec": int(round(float(t_raw))),
+        "lat": float(pt.get("lat", DEFAULT_START_COORDS[0])),
+        "lon": float(pt.get("lon", DEFAULT_START_COORDS[1])),
+        "actual_speed_kmh": float(pt.get("actual_speed_kmh", pt.get("speed_kmh", 0.0))),
+        "posted_speed_kmh": float(pt.get("posted_speed_kmh", 60.0)),
+        "curve_radius_m": _normalize_curve_radius(pt.get("curve_radius_m")),
+        "is_wet_or_low_vis": bool(pt.get("is_wet_or_low_vis", False)),
+        "synthetic_gps_fallback": bool(
+            pt.get("synthetic_gps_fallback", default_synthetic_gps_fallback)
+        ),
+    }
+
+
 def _run_geo_stage(
     video_path: str,
     gps_path: Optional[str],
@@ -134,37 +155,7 @@ def _run_geo_stage(
     start_coords: Optional[list[float]] = None,
     end_coords: Optional[list[float]] = None,
 ) -> tuple[dict[str, Any], str, bool]:
-    """Build geo timeline via Tanishq's app.geo module, or deterministic stub fallback."""
-    if not _is_stub_only():
-        try:
-            from app import geo as geo_module
-
-            builder = getattr(geo_module, "build_geo_timeline", None)
-            if callable(builder):
-                geo_result = builder(
-                    video_path=video_path,
-                    gps_path=gps_path,
-                    corridor_id=corridor_id,
-                    assumed_speed_kmh=assumed_speed_kmh,
-                    duration_sec=duration_sec,
-                    start_coords=start_coords,
-                    end_coords=end_coords,
-                )
-                if isinstance(geo_result, tuple) and len(geo_result) == 3:
-                    return geo_result
-                if isinstance(geo_result, dict):
-                    gps_source = str(
-                        geo_result.get("gps_source")
-                        or ("real" if gps_path else "interpolated")
-                    )
-                    synthetic_flag = bool(
-                        geo_result.get("synthetic_gps_fallback", gps_path is None)
-                    )
-                    return geo_result, gps_source, synthetic_flag
-        except (ImportError, AttributeError, TypeError) as exc:
-            logger.info("Using geo stub fallback (%s)", exc)
-
-    n_points = max(2, min(60, int(duration_sec)))
+    """Build geo timeline via Tanishq's app.geo.gps_matcher, or deterministic stub fallback."""
     if start_coords and len(start_coords) == 2:
         start_lat, start_lon = float(start_coords[0]), float(start_coords[1])
     else:
@@ -175,6 +166,49 @@ def _run_geo_stage(
     else:
         end_lat, end_lon = start_lat + 0.012, start_lon + 0.010
 
+    if not _is_stub_only():
+        try:
+            from app.geo import gps_matcher
+
+            raw_points: list[dict[str, Any]] = []
+            is_synthetic = gps_path is None
+            if gps_path:
+                raw_points = gps_matcher.parse_gps_file(gps_path)
+                if not raw_points:
+                    is_synthetic = True
+            if not raw_points:
+                raw_points = gps_matcher.generate_synthetic_gps(
+                    start_lat,
+                    start_lon,
+                    end_lat,
+                    end_lon,
+                    assumed_speed_kmh=assumed_speed_kmh,
+                )
+
+            geo_points = gps_matcher.build_geo_timeline(
+                raw_points,
+                is_synthetic=is_synthetic,
+                is_wet_or_low_vis=False,
+            )
+            if isinstance(geo_points, list) and geo_points:
+                normalized_points = [
+                    _normalize_geo_point(pt, idx, is_synthetic)
+                    for idx, pt in enumerate(geo_points)
+                ]
+                gps_source = "interpolated" if is_synthetic else "real"
+                geo_payload: dict[str, Any] = {
+                    "gps_source": gps_source,
+                    "synthetic_gps_fallback": is_synthetic,
+                    "is_wet_or_low_vis": any(
+                        p["is_wet_or_low_vis"] for p in normalized_points
+                    ),
+                    "timeline": normalized_points,
+                }
+                return geo_payload, gps_source, is_synthetic
+        except (ImportError, AttributeError, TypeError) as exc:
+            logger.warning("Using geo stub fallback (%s)", exc)
+
+    n_points = max(2, min(60, int(duration_sec)))
     gps_source = "real" if gps_path else "interpolated"
     synthetic_gps_fallback = gps_path is None
     mid_start = n_points // 3
@@ -515,6 +549,44 @@ def _build_segments_and_center(
     return segments, center
 
 
+_VALID_SEVERITIES = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+
+
+def _normalize_blackspot(bs: dict[str, Any], idx: int) -> dict[str, Any]:
+    """Normalize Tanishq aggregator output into exact schemas.BlackspotItem keys."""
+    start_sec = int(bs.get("start_sec", 0))
+    end_sec = int(bs.get("end_sec", start_sec))
+    peak_excess = round(
+        max(
+            0.0,
+            float(bs.get("peak_speed_excess_kmh", bs.get("peak_excess_kmh", 0.0))),
+        ),
+        2,
+    )
+    primary_cause = str(bs.get("primary_cause") or "SPEED_EXCESS")
+    sev_raw = str(bs.get("severity") or "MEDIUM").upper()
+    severity = sev_raw if sev_raw in _VALID_SEVERITIES else "MEDIUM"
+    description = str(
+        bs.get("description")
+        or (
+            f"{primary_cause.replace('_', ' ').title()} from {start_sec}s to {end_sec}s "
+            f"(peak excess +{peak_excess:.1f} km/h over safe speed)."
+        )
+    )
+    return {
+        "blackspot_id": str(bs.get("blackspot_id") or bs.get("id") or f"bs_{idx:02d}"),
+        "lat": float(bs.get("lat", DEFAULT_START_COORDS[0])),
+        "lon": float(bs.get("lon", DEFAULT_START_COORDS[1])),
+        "start_sec": start_sec,
+        "end_sec": end_sec,
+        "peak_speed_excess_kmh": peak_excess,
+        "primary_cause": primary_cause,
+        "severity": severity,
+        "description": description,
+        "snapshot_url": bs.get("snapshot_url"),
+    }
+
+
 def _run_clustering_stage(
     timeline: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[float]]:
@@ -529,13 +601,30 @@ def _run_clustering_stage(
                 aggregator, "cluster_blackspots", None
             )
             if callable(cluster_fn):
-                res = cluster_fn(timeline)
+                adapted_timeline = [
+                    {
+                        **pt,
+                        "time_sec": int(pt.get("t_sec", pt.get("time_sec", idx))),
+                        "hazards": list(pt.get("detections") or pt.get("hazards") or []),
+                    }
+                    for idx, pt in enumerate(timeline)
+                ]
+                res = cluster_fn(adapted_timeline)
                 if isinstance(res, tuple) and len(res) == 3:
-                    return res
+                    seg_out, bs_out, ctr_out = res
+                    return (
+                        seg_out,
+                        [_normalize_blackspot(bs, i) for i, bs in enumerate(bs_out, start=1)],
+                        ctr_out,
+                    )
                 if isinstance(res, list):
-                    return segments, res, center
+                    return (
+                        segments,
+                        [_normalize_blackspot(bs, i) for i, bs in enumerate(res, start=1)],
+                        center,
+                    )
         except (ImportError, AttributeError, TypeError) as exc:
-            logger.info("Using clustering stub fallback (%s)", exc)
+            logger.warning("Using clustering stub fallback (%s)", exc)
 
     runs: list[list[dict[str, Any]]] = []
     current_run: list[dict[str, Any]] = []

@@ -300,7 +300,30 @@ def get_benchmarks() -> BenchmarksResponse:
             raw = json.loads(benchmarks_path.read_text(encoding="utf-8"))
             return BenchmarksResponse(**raw)
         except Exception as exc:
+            logger.warning("Ignoring invalid benchmarks.json (%s)", exc)
+
+    if not pipeline._is_stub_only():
+        try:
+            from app.engine.benchmarks import compute_benchmarks
+
+            engine_data = compute_benchmarks()
+            threshold = engine_data.get("fallback_confidence_threshold", 0.45)
+            conditions = [
+                BenchmarkConditionMetric(
+                    condition=str(row["condition"]),
+                    sign_recall=float(row["sign_recall"]),
+                    vru_precision=float(row["vru_precision"]),
+                    avg_cv_confidence=float(row["avg_cv_confidence"]),
+                    fallback_activation_condition=f"cv_confidence < {threshold}",
+                    notes="; ".join(row.get("failure_modes") or []),
+                )
+                for row in engine_data.get("conditions", [])
+            ]
+            if conditions:
+                return BenchmarksResponse(conditions=conditions)
+        except Exception as exc:
             logger.warning("Falling back to default benchmarks (%s)", exc)
+
     return _DEFAULT_BENCHMARKS
 
 
