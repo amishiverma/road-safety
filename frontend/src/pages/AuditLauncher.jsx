@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { CircleMarker, MapContainer, Polyline, Tooltip } from 'react-leaflet'
 import {
+  USE_MOCK,
   fetchAuditStatus,
   fetchAuditTelemetry,
   fetchCorridors,
@@ -143,6 +144,10 @@ export default function AuditLauncher({ onOpenAudit }) {
     e.preventDefault()
     setFormError(null)
     const trimmedUrl = videoUrlInput.trim()
+    if (!USE_MOCK && !videoFile) {
+      setFormError('Please select a dashcam .mp4 file before uploading to the live backend.')
+      return
+    }
     if (!videoFile && !trimmedUrl) {
       setFormError('Select a dashcam .mp4 file or paste a YouTube / video URL.')
       return
@@ -574,7 +579,11 @@ export default function AuditLauncher({ onOpenAudit }) {
                 <span className="flex items-center gap-2 truncate text-[#161618] dark:text-[#F4F4F5]">
                   <FileVideo className="h-4 w-4 shrink-0 text-[#D95D39]" />
                   <span className="truncate font-medium">
-                    {videoFile ? videoFile.name : 'Select .mp4 dashcam video (or paste URL below)'}
+                    {videoFile
+                      ? videoFile.name
+                      : USE_MOCK
+                        ? 'Select .mp4 dashcam video (or paste URL below)'
+                        : 'Select .mp4 dashcam video (Required for live backend)'}
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold text-[#D95D39]">Browse</span>
@@ -589,7 +598,7 @@ export default function AuditLauncher({ onOpenAudit }) {
 
               <div>
                 <label htmlFor="upload-video-url" className="mb-1 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8]">
-                  Or Paste YouTube / Video URL
+                  {USE_MOCK ? 'Or Paste YouTube / Video URL' : 'Preview URL (Mock/Local Demo Only)'}
                 </label>
                 <input
                   id="upload-video-url"

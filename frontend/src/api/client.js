@@ -17,6 +17,32 @@ const http = axios.create({
   timeout: 30000,
 })
 
+export function resolveAssetUrl(url) {
+  if (!url || typeof url !== 'string') return url
+  if (url.startsWith('/static')) {
+    return `${API_BASE.replace(/\/+$/, '')}${url}`
+  }
+  return url
+}
+
+function normalizeBenchmarks(data) {
+  const list = Array.isArray(data) ? data : data?.conditions ?? []
+  return list.map((item) => {
+    const signRecall = item.sign_recall ?? item.sign_recall_pct ?? 0
+    const vruPrecision = item.vru_precision ?? item.vru_precision_pct ?? 0
+    const notes = item.notes ?? item.failure_mode ?? ''
+    return {
+      ...item,
+      sign_recall_pct: signRecall,
+      sign_recall: signRecall,
+      vru_precision_pct: vruPrecision,
+      vru_precision: vruPrecision,
+      failure_mode: notes,
+      notes,
+    }
+  })
+}
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
@@ -32,7 +58,12 @@ export async function fetchPresets() {
     return MOCK_PRESETS
   }
   const { data } = await http.get('/api/v1/presets')
-  return data
+  if (!Array.isArray(data)) return []
+  return data.map((preset) => ({
+    ...preset,
+    video_url: resolveAssetUrl(preset.video_url),
+    thumbnail_url: resolveAssetUrl(preset.thumbnail_url),
+  }))
 }
 
 // 2. GET /api/v1/geo/corridors
@@ -74,7 +105,10 @@ export async function fetchAuditTelemetry(jobId) {
     return getAuditOrFallback(jobId).telemetry
   }
   const { data } = await http.get(`/api/v1/audits/${encodeURIComponent(jobId)}/telemetry`)
-  return data
+  return {
+    ...data,
+    video_url: resolveAssetUrl(data?.video_url),
+  }
 }
 
 // 6. GET /api/v1/audits/{job_id}/map
@@ -84,7 +118,15 @@ export async function fetchAuditMap(jobId) {
     return getAuditOrFallback(jobId).map
   }
   const { data } = await http.get(`/api/v1/audits/${encodeURIComponent(jobId)}/map`)
-  return data
+  return {
+    ...data,
+    blackspots: Array.isArray(data?.blackspots)
+      ? data.blackspots.map((bs) => ({
+          ...bs,
+          snapshot_url: resolveAssetUrl(bs.snapshot_url),
+        }))
+      : [],
+  }
 }
 
 // 7. GET /api/v1/audits/{job_id}/interventions
@@ -101,10 +143,10 @@ export async function fetchAuditInterventions(jobId) {
 export async function fetchBenchmarks() {
   if (USE_MOCK) {
     await delay(120)
-    return MOCK_BENCHMARKS
+    return normalizeBenchmarks(MOCK_BENCHMARKS)
   }
   const { data } = await http.get('/api/v1/benchmarks')
-  return data
+  return normalizeBenchmarks(data)
 }
 
 // 9. GET /api/v1/audits/{job_id}/export
