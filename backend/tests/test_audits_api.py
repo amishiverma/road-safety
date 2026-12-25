@@ -184,7 +184,11 @@ def test_full_upload_e2e_no_gps_and_empty_gps_filename(
                     files["gps_file"] = gps_field
                 upload_resp = client.post(
                     "/api/v1/audits/upload",
-                    data={"title": "E2E Corridor", "assumed_speed_kmh": "70"},
+                    data={
+                        "title": "E2E Corridor",
+                        "assumed_speed_kmh": "70",
+                        "is_wet_or_low_vis": "true",
+                    },
                     files=files,
                 )
 

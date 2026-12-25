@@ -129,6 +129,7 @@ def _normalize_geo_point(
     pt: dict[str, Any],
     idx: int,
     default_synthetic_gps_fallback: bool,
+    default_is_wet_or_low_vis: bool = False,
 ) -> dict[str, Any]:
     """Normalize a Tanishq geo_timeline dict (time_sec/t_sec) into GeoTimelinePoint shape."""
     t_raw = pt.get("t_sec", pt.get("time_sec", idx))
@@ -139,7 +140,7 @@ def _normalize_geo_point(
         "actual_speed_kmh": float(pt.get("actual_speed_kmh", pt.get("speed_kmh", 0.0))),
         "posted_speed_kmh": float(pt.get("posted_speed_kmh", 60.0)),
         "curve_radius_m": _normalize_curve_radius(pt.get("curve_radius_m")),
-        "is_wet_or_low_vis": bool(pt.get("is_wet_or_low_vis", False)),
+        "is_wet_or_low_vis": bool(pt.get("is_wet_or_low_vis", default_is_wet_or_low_vis)),
         "synthetic_gps_fallback": bool(
             pt.get("synthetic_gps_fallback", default_synthetic_gps_fallback)
         ),
@@ -154,6 +155,7 @@ def _run_geo_stage(
     duration_sec: int,
     start_coords: Optional[list[float]] = None,
     end_coords: Optional[list[float]] = None,
+    is_wet_or_low_vis: bool = False,
 ) -> tuple[dict[str, Any], str, bool]:
     """Build geo timeline via Tanishq's app.geo.gps_matcher, or deterministic stub fallback."""
     if start_coords and len(start_coords) == 2:
@@ -188,19 +190,25 @@ def _run_geo_stage(
             geo_points = gps_matcher.build_geo_timeline(
                 raw_points,
                 is_synthetic=is_synthetic,
-                is_wet_or_low_vis=False,
+                is_wet_or_low_vis=is_wet_or_low_vis,
             )
             if isinstance(geo_points, list) and geo_points:
                 normalized_points = [
-                    _normalize_geo_point(pt, idx, is_synthetic)
+                    _normalize_geo_point(
+                        pt,
+                        idx,
+                        is_synthetic,
+                        default_is_wet_or_low_vis=is_wet_or_low_vis,
+                    )
                     for idx, pt in enumerate(geo_points)
                 ]
                 gps_source = "interpolated" if is_synthetic else "real"
                 geo_payload: dict[str, Any] = {
                     "gps_source": gps_source,
                     "synthetic_gps_fallback": is_synthetic,
-                    "is_wet_or_low_vis": any(
-                        p["is_wet_or_low_vis"] for p in normalized_points
+                    "is_wet_or_low_vis": bool(
+                        is_wet_or_low_vis
+                        or any(p["is_wet_or_low_vis"] for p in normalized_points)
                     ),
                     "timeline": normalized_points,
                 }
@@ -236,7 +244,7 @@ def _run_geo_stage(
                 "actual_speed_kmh": round(actual_speed_kmh, 2),
                 "posted_speed_kmh": posted_speed_kmh,
                 "curve_radius_m": curve_radius_m,
-                "is_wet_or_low_vis": False,
+                "is_wet_or_low_vis": bool(is_wet_or_low_vis),
                 "synthetic_gps_fallback": synthetic_gps_fallback,
             }
         )
@@ -244,7 +252,7 @@ def _run_geo_stage(
     geo_payload: dict[str, Any] = {
         "gps_source": gps_source,
         "synthetic_gps_fallback": synthetic_gps_fallback,
-        "is_wet_or_low_vis": False,
+        "is_wet_or_low_vis": bool(is_wet_or_low_vis),
         "timeline": points,
     }
     return geo_payload, gps_source, synthetic_gps_fallback
@@ -430,12 +438,14 @@ def _run_engine_stage(
         try:
             from app.engine.analyzer import analyze_video
 
+            is_wet_flag = bool(geo_payload.get("is_wet_or_low_vis", False))
             try:
                 result = analyze_video(
                     video_path=video_path,
                     geo_timeline=geo_payload,
                     output_dir=outputs_dir,
                     job_id=job_id,
+                    is_wet_or_low_vis=is_wet_flag,
                     progress_callback=progress_cb,
                 )
             except FileNotFoundError as exc:
@@ -447,6 +457,7 @@ def _run_engine_stage(
                     geo_timeline=geo_payload,
                     output_dir=outputs_dir,
                     job_id=job_id,
+                    is_wet_or_low_vis=is_wet_flag,
                     render_video=False,
                     progress_callback=progress_cb,
                 )
@@ -682,6 +693,7 @@ def run_audit_pipeline(
     gps_path: Optional[str] = None,
     corridor_id: Optional[str] = None,
     assumed_speed_kmh: float = 65.0,
+    is_wet_or_low_vis: bool = False,
     start_coords: Optional[list[float]] = None,
     end_coords: Optional[list[float]] = None,
 ) -> None:
@@ -699,6 +711,7 @@ def run_audit_pipeline(
             duration_sec=duration_sec,
             start_coords=start_coords,
             end_coords=end_coords,
+            is_wet_or_low_vis=is_wet_or_low_vis,
         )
 
         database.update_audit_status(

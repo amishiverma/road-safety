@@ -168,6 +168,7 @@ def upload_audit(
     gps_file: Optional[UploadFile] = File(None),
     corridor_id: Optional[str] = Form(None),
     assumed_speed_kmh: float = Form(65.0),
+    is_wet_or_low_vis: bool = Form(False),
     start_lat: Optional[float] = Form(None),
     start_lon: Optional[float] = Form(None),
     end_lat: Optional[float] = Form(None),
@@ -247,6 +248,7 @@ def upload_audit(
         gps_path=str(gps_dest) if gps_dest else None,
         corridor_id=corridor_id,
         assumed_speed_kmh=assumed_speed_kmh,
+        is_wet_or_low_vis=is_wet_or_low_vis,
         start_coords=start_coords,
         end_coords=end_coords,
     )
