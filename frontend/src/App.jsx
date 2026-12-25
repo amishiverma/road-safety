@@ -9,13 +9,13 @@ import LandingPage from './pages/LandingPage.jsx'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('landing')
-  const [activeJobId, setActiveJobId] = useState('preset-nh48-day')
+  const [activeJobId, setActiveJobId] = useState('preset_satara_rural')
   const [safetyScore, setSafetyScore] = useState(null)
   const [seekTargetSec, setSeekTargetSec] = useState(null)
 
   const [isDark, setIsDark] = useState(() => {
     try {
-      return localStorage.getItem('safetrace-theme') === 'dark'
+      return localStorage.getItem('surakshatrace-theme') === 'dark'
     } catch {
       return false
     }
@@ -28,7 +28,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
     try {
-      localStorage.setItem('safetrace-theme', isDark ? 'dark' : 'light')
+      localStorage.setItem('surakshatrace-theme', isDark ? 'dark' : 'light')
     } catch {
       // ignore storage errors
     }
@@ -52,7 +52,7 @@ export default function App() {
   }, [])
 
   const handleExploreDemo = useCallback(() => {
-    setActiveJobId('preset-nh48-day')
+    setActiveJobId('preset_satara_rural')
     setSeekTargetSec(null)
     setActiveTab('analyzer')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -106,16 +106,14 @@ export default function App() {
 
         {/* Light theme veil controlled by --road-veil-opacity */}
         <div
-          className={`road-veil-light absolute inset-0 transition-opacity duration-700 ${
-            isDark ? 'opacity-0' : 'opacity-100'
-          }`}
+          className={`road-veil-light absolute inset-0 transition-opacity duration-700 ${isDark ? 'opacity-0' : 'opacity-100'
+            }`}
         />
 
         {/* Dark theme veil controlled by --road-veil-opacity */}
         <div
-          className={`road-veil-dark absolute inset-0 transition-opacity duration-700 ${
-            isDark ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`road-veil-dark absolute inset-0 transition-opacity duration-700 ${isDark ? 'opacity-100' : 'opacity-0'
+            }`}
         />
       </div>
 

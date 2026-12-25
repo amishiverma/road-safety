@@ -22,7 +22,7 @@ function delay(ms) {
 }
 
 function getAuditOrFallback(jobId) {
-  return MOCK_AUDITS[jobId] || MOCK_AUDITS['preset-nh48-day']
+  return MOCK_AUDITS[jobId] || MOCK_AUDITS.preset_satara_rural
 }
 
 // 1. GET /api/v1/presets

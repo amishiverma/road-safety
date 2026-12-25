@@ -21,12 +21,12 @@ import {
 import { MapBasemapLayers, MapBasemapSwitcher } from '../components/MapBasemap.jsx'
 import { FitBounds, SpatialZoomControls } from '../components/MapHelpers.jsx'
 import { BRAND } from '../config/brand.js'
-import { formatTimeSec, getConditionMeta } from '../utils/formatters.js'
+import { extractYouTubeId, formatTimeSec, getConditionMeta } from '../utils/formatters.js'
 
 const PRESET_META = {
-  'preset-nh48-day': {
-    region: 'Tamil Nadu · NH-48 Ghat Section',
-    blurb: 'Rolling hill alignment with sharp unmarked curves and missing chevron boards near KM 56.',
+  preset_satara_rural: {
+    region: 'MAHARASHTRA · KARAD–SATARA RURAL ROAD',
+    blurb: 'Real 70mai dashcam feed off highway into village arch, blind tree-covered curve (R=65m), and undivided VRU conflict zones.',
   },
   'preset-ecr-night': {
     region: 'Tamil Nadu · East Coast Road',
@@ -57,6 +57,7 @@ export default function AuditLauncher({ onOpenAudit }) {
   // Upload form
   const [title, setTitle] = useState('')
   const [videoFile, setVideoFile] = useState(null)
+  const [videoUrlInput, setVideoUrlInput] = useState('')
   const [gpsFile, setGpsFile] = useState(null)
   const [corridorId, setCorridorId] = useState('')
   const [assumedSpeed, setAssumedSpeed] = useState(BRAND.defaultAssumedSpeed)
@@ -141,8 +142,9 @@ export default function AuditLauncher({ onOpenAudit }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setFormError(null)
-    if (!videoFile) {
-      setFormError('Select a dashcam .mp4 video file to start an audit.')
+    const trimmedUrl = videoUrlInput.trim()
+    if (!videoFile && !trimmedUrl) {
+      setFormError('Select a dashcam .mp4 file or paste a YouTube / video URL.')
       return
     }
     if (useSyntheticGps && !corridorId) {
@@ -151,8 +153,14 @@ export default function AuditLauncher({ onOpenAudit }) {
     }
 
     const fd = new FormData()
-    fd.append('title', title.trim() || videoFile.name.replace(/\.mp4$/i, '') || 'Custom Highway Audit')
-    fd.append('video', videoFile)
+    fd.append(
+      'title',
+      title.trim() ||
+        (videoFile ? videoFile.name.replace(/\.mp4$/i, '') : '') ||
+        'Custom Highway Audit',
+    )
+    if (videoFile) fd.append('video', videoFile)
+    if (trimmedUrl) fd.append('video_url', trimmedUrl)
     if (gpsFile) {
       fd.append('gps_file', gpsFile)
     } else {
@@ -361,22 +369,51 @@ export default function AuditLauncher({ onOpenAudit }) {
           ) : (
             <div className="flex flex-1 flex-col justify-between gap-3">
               <div className="space-y-3">
-                {/* 3-Tile Bento Collage (1 tall + 2 stacked) */}
+                {/* 3-Tile Bento Collage (1 tall + 2 stacked; real muted looping video for Satara) */}
                 <div className="grid h-36 grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setActivePresetIdx(0)}
-                    className={`col-span-2 overflow-hidden rounded-2xl border transition ${
+                    className={`col-span-2 overflow-hidden rounded-2xl border bg-[#14161B] transition ${
                       activePresetIdx === 0
                         ? 'border-[#D95D39] ring-2 ring-[#D95D39]/40'
                         : 'border-white/40 opacity-85 hover:opacity-100 dark:border-white/10'
                     }`}
                   >
-                    <img
-                      src={presets[0]?.thumbnail_url}
-                      alt={presets[0]?.title || 'Preset 1'}
-                      className="h-full w-full object-cover"
-                    />
+                    {(() => {
+                      const p0 = presets[0]
+                      const ytId = extractYouTubeId(p0?.video_url)
+                      if (ytId) {
+                        return (
+                          <img
+                            src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
+                            alt={p0?.title || 'Preset 1'}
+                            className="h-full w-full object-cover"
+                          />
+                        )
+                      }
+                      if (p0?.video_url) {
+                        return (
+                          <video
+                            src={p0.video_url}
+                            poster={p0.thumbnail_url}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full object-cover"
+                          />
+                        )
+                      }
+                      return (
+                        <img
+                          src={p0?.thumbnail_url}
+                          alt={p0?.title || 'Preset 1'}
+                          className="h-full w-full object-cover"
+                        />
+                      )
+                    })()}
                   </button>
                   <div className="grid grid-rows-2 gap-2">
                     {[1, 2].map((i) => (
@@ -537,7 +574,7 @@ export default function AuditLauncher({ onOpenAudit }) {
                 <span className="flex items-center gap-2 truncate text-[#161618] dark:text-[#F4F4F5]">
                   <FileVideo className="h-4 w-4 shrink-0 text-[#D95D39]" />
                   <span className="truncate font-medium">
-                    {videoFile ? videoFile.name : 'Select .mp4 dashcam video (Required)'}
+                    {videoFile ? videoFile.name : 'Select .mp4 dashcam video (or paste URL below)'}
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold text-[#D95D39]">Browse</span>
@@ -549,6 +586,20 @@ export default function AuditLauncher({ onOpenAudit }) {
                   onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
                 />
               </label>
+
+              <div>
+                <label htmlFor="upload-video-url" className="mb-1 block text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8]">
+                  Or Paste YouTube / Video URL
+                </label>
+                <input
+                  id="upload-video-url"
+                  type="url"
+                  value={videoUrlInput}
+                  onChange={(e) => setVideoUrlInput(e.target.value)}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  className="w-full rounded-xl border border-black/10 bg-white/70 px-3.5 py-2 text-xs text-[#161618] focus:border-[#D95D39] focus:outline-none dark:border-white/12 dark:bg-white/[0.06] dark:text-[#F4F4F5]"
+                />
+              </div>
 
               <label
                 htmlFor="gps-file-sheet"

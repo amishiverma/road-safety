@@ -228,12 +228,20 @@ export default function AuthorityMapView({
                           className="h-28 w-full object-cover"
                         />
                       )}
-                      <div className="space-y-1 p-3">
+                      <div className="space-y-1.5 p-3">
                         <div className="num-tab flex items-center justify-between text-xs font-semibold">
                           <span>{bs.blackspot_id}</span>
                           <span className="text-[#C92A2A]">+{bs.peak_excess_kmh} km/h</span>
                         </div>
                         <p className="text-xs font-semibold leading-snug">{bs.primary_cause}</p>
+                        <button
+                          type="button"
+                          onClick={() => onJumpToAnalyzer?.(bs.start_sec)}
+                          className="num-tab inline-flex items-center gap-1 pt-0.5 text-[11px] font-semibold text-[#D95D39] hover:underline"
+                        >
+                          Inspect Frame at t={bs.start_sec}s
+                          <ExternalLink className="h-3 w-3" />
+                        </button>
                       </div>
                     </div>
                   </Popup>
@@ -380,7 +388,7 @@ export default function AuthorityMapView({
                     onClick={() => onJumpToAnalyzer?.(selectedBlackspot.start_sec)}
                     className="inline-flex items-center gap-1 font-semibold text-[#D95D39] hover:underline print:hidden"
                   >
-                    Inspect Video
+                    Inspect Frame at t={selectedBlackspot.start_sec}s
                     <ExternalLink className="h-3 w-3" />
                   </button>
                 </div>

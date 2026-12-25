@@ -85,23 +85,21 @@ function makeRoadSceneSvg({ condition, curveHint = 'right', isAlert = false }) {
 
 export const MOCK_CORRIDORS = [
   {
-    corridor_id: 'corr-nh48-ghat',
-    name: 'NH-48 Krishnagiri–Hosur Ghat (KM 54–59)',
-    start_lat: 12.5266,
-    start_lon: 78.2149,
-    end_lat: 12.5621,
-    end_lon: 78.1808,
+    corridor_id: 'corr_satara_rural',
+    name: 'Karad–Satara Rural Village Corridor (70mai)',
+    start_lat: 17.2442,
+    start_lon: 74.0419,
+    end_lat: 17.23958,
+    end_lon: 74.0424,
     polyline: [
-      [12.5266, 78.2149],
-      [12.5301, 78.2118],
-      [12.5342, 78.2094],
-      [12.5379, 78.2046],
-      [12.5418, 78.2018],
-      [12.5446, 78.1981],
-      [12.5488, 78.1952],
-      [12.5535, 78.1915],
-      [12.5579, 78.1862],
-      [12.5621, 78.1808],
+      [17.2442, 74.0419],
+      [17.2436, 74.0421],
+      [17.24315, 74.04215],
+      [17.24282, 74.0422],
+      [17.24245, 74.04233],
+      [17.24157, 74.04288],
+      [17.2407, 74.04287],
+      [17.23958, 74.0424],
     ],
   },
   {
@@ -298,12 +296,13 @@ function buildSegments(timeline) {
 
 export const MOCK_PRESETS = [
   {
-    job_id: 'preset-nh48-day',
-    title: 'NH-48 Krishnagiri–Hosur Ghat',
+    job_id: 'preset_satara_rural',
+    title: 'Satara Rural Village Corridor (70mai Real Feed)',
     condition: 'day_rural',
-    distance_km: 5.4,
-    duration_sec: 120,
+    distance_km: 0.9,
+    duration_sec: 99,
     gps_source: 'real',
+    video_url: 'https://www.youtube.com/watch?v=oLV3XBCI_sQ',
     thumbnail_url: makeRoadSceneSvg({ condition: 'day_rural', curveHint: 'right' }),
   },
   {
@@ -500,20 +499,229 @@ function buildAuditBundle({
   }
 }
 
+const SATARA_ANCHORS = [
+  { t: 0, lat: 17.2442, lon: 74.0419, speed: 44 },
+  { t: 33, lat: 17.24384, lon: 74.04202, speed: 45 },
+  { t: 52, lat: 17.2436, lon: 74.0421, speed: 38 },
+  { t: 59, lat: 17.24315, lon: 74.04215, speed: 34 },
+  { t: 62, lat: 17.24282, lon: 74.0422, speed: 40 },
+  { t: 68, lat: 17.24245, lon: 74.04233, speed: 28 },
+  { t: 80, lat: 17.24157, lon: 74.04288, speed: 41 },
+  { t: 88, lat: 17.2407, lon: 74.04287, speed: 49 },
+  { t: 97, lat: 17.2397, lon: 74.04246, speed: 45 },
+  { t: 99, lat: 17.23958, lon: 74.0424, speed: 42 },
+]
+
+function lerpSataraAnchor(t) {
+  for (let i = 0; i < SATARA_ANCHORS.length - 1; i++) {
+    const a = SATARA_ANCHORS[i]
+    const b = SATARA_ANCHORS[i + 1]
+    if (t >= a.t && t <= b.t) {
+      const f = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t)
+      return {
+        lat: Number((a.lat + (b.lat - a.lat) * f).toFixed(6)),
+        lon: Number((a.lon + (b.lon - a.lon) * f).toFixed(6)),
+        speed: Math.round(a.speed + (b.speed - a.speed) * f),
+      }
+    }
+  }
+  const last = SATARA_ANCHORS[SATARA_ANCHORS.length - 1]
+  return { lat: last.lat, lon: last.lon, speed: last.speed }
+}
+
+function buildSataraRealAuditBundle() {
+  const timeline = []
+  for (let t = 0; t <= 99; t++) {
+    const pos = lerpSataraAnchor(t)
+    let actual = pos.speed
+    let posted = t < 51 ? 50 : 30
+    let safeSpeed = t < 51 ? 46 : 36
+    let curveRadius = 260
+    let visibility = 86
+    let cvConfidence = 0.89
+    let detections = []
+    let riskLevel = 'SAFE'
+
+    if (t >= 32 && t <= 35) {
+      actual = 45
+      safeSpeed = 35
+      curveRadius = 190
+      visibility = 76
+      detections = ['pedestrian_crossing', 'highway_turnoff']
+      riskLevel = 'CAUTION'
+    } else if (t >= 51 && t <= 53) {
+      actual = 38
+      posted = 30
+      safeSpeed = 30
+      curveRadius = 140
+      visibility = 72
+      detections = ['unmarked_village_arch_turnoff']
+      riskLevel = 'CAUTION'
+    } else if (t >= 61 && t <= 63) {
+      actual = 40
+      posted = 30
+      safeSpeed = 25
+      curveRadius = 120
+      visibility = 68
+      cvConfidence = 0.82
+      detections = ['pedestrian_on_narrow_shoulder']
+      riskLevel = 'CRITICAL'
+    } else if (t >= 66 && t <= 70) {
+      actual = t === 68 ? 29 : 27
+      posted = 30
+      safeSpeed = 22
+      curveRadius = 65
+      visibility = 54
+      cvConfidence = 0.71
+      detections = ['blind_tree_covered_curve', 'missing_chevron_board']
+      riskLevel = 'CRITICAL'
+    } else if (t >= 79 && t <= 89) {
+      actual = t >= 87 ? 49 : t >= 84 ? 48 : 41
+      posted = 30
+      safeSpeed = 28
+      curveRadius = 110
+      visibility = 60
+      cvConfidence = 0.74
+      detections = ['oncoming_two_wheeler', 'pedestrians_undivided_single_lane']
+      riskLevel = 'CRITICAL'
+    } else if (t >= 96 && t <= 98) {
+      actual = 45
+      posted = 30
+      safeSpeed = 30
+      curveRadius = 155
+      visibility = 70
+      detections = ['parked_vehicle_bottleneck']
+      riskLevel = 'CAUTION'
+    }
+
+    timeline.push({
+      t_sec: t,
+      lat: pos.lat,
+      lon: pos.lon,
+      actual_speed_kmh: actual,
+      posted_speed_kmh: posted,
+      safe_speed_kmh: safeSpeed,
+      curve_radius_m: curveRadius,
+      visibility_score: visibility,
+      condition: 'day_rural',
+      cv_confidence: cvConfidence,
+      fallback_active: cvConfidence < 0.45,
+      detections,
+      risk_level: riskLevel,
+    })
+  }
+
+  const criticalCount = timeline.filter((pt) => pt.risk_level === 'CRITICAL').length
+  const cautionCount = timeline.filter((pt) => pt.risk_level === 'CAUTION').length
+  const avgActual = timeline.reduce((s, p) => s + p.actual_speed_kmh, 0) / timeline.length
+  const avgSafe = timeline.reduce((s, p) => s + p.safe_speed_kmh, 0) / timeline.length
+  const safetyScore = Math.max(28, Math.min(96, Math.round(96 - criticalCount * 1.9 - cautionCount * 0.6)))
+
+  const segments = buildSegments(timeline)
+
+  const blackspots = [
+    {
+      blackspot_id: 'bs_01',
+      lat: 17.24245,
+      lon: 74.04233,
+      start_sec: 66,
+      end_sec: 70,
+      peak_excess_kmh: 7,
+      primary_cause: 'BLIND_CURVE_MISSING_CHEVRON',
+      severity: 'CRITICAL',
+      description: 'Sharp blind right curve (R=65m) beside tin shed under tree shade with zero chevron delineation.',
+      snapshot_url: makeRoadSceneSvg({ condition: 'day_rural', curveHint: 'right', isAlert: true }),
+    },
+    {
+      blackspot_id: 'bs_02',
+      lat: 17.2407,
+      lon: 74.04287,
+      start_sec: 79,
+      end_sec: 89,
+      peak_excess_kmh: 21,
+      primary_cause: 'VRU_SINGLE_LANE_CONFLICT',
+      severity: 'CRITICAL',
+      description: 'Oncoming two-wheeler and pedestrians sharing undivided single lane under dense canopy (49 vs V_safe 28 km/h).',
+      snapshot_url: makeRoadSceneSvg({ condition: 'day_rural', curveHint: 'left', isAlert: true }),
+    },
+    {
+      blackspot_id: 'bs_03',
+      lat: 17.2436,
+      lon: 74.0421,
+      start_sec: 51,
+      end_sec: 53,
+      peak_excess_kmh: 8,
+      primary_cause: 'UNMARKED_HIGHWAY_VILLAGE_ENTRY',
+      severity: 'HIGH',
+      description: 'Unmarked village arch turnoff off highway without speed transition signage or bar markings.',
+      snapshot_url: makeRoadSceneSvg({ condition: 'day_rural', curveHint: 'center', isAlert: false }),
+    },
+  ]
+
+  const items = [
+    {
+      blackspot_id: 'bs_01',
+      cause: 'Blind Right Curve (R=65m), Missing Chevron Signage',
+      recommended_fix: 'Retro-reflective Chevron Boards (x3) + Convex Mirror',
+      unit_cost_inr: 28500,
+      priority: 'P1 — Immediate',
+      expected_impact: '35–42% blind-curve conflict reduction',
+    },
+    {
+      blackspot_id: 'bs_02',
+      cause: 'Undivided Single-Lane VRU & Two-Wheeler Conflict',
+      recommended_fix: 'Solar Blinker + Pedestrian Shoulder Markings + Rumble Strips',
+      unit_cost_inr: 24000,
+      priority: 'P1 — Immediate',
+      expected_impact: '28–36% VRU severity reduction',
+    },
+    {
+      blackspot_id: 'bs_03',
+      cause: 'Unmarked Highway-to-Village Arch Entry',
+      recommended_fix: '30 km/h Village Entry Signage + Thermoplastic Bar Markings',
+      unit_cost_inr: 16000,
+      priority: 'P2 — 30 Days',
+      expected_impact: '8–10 km/h entry speed calming',
+    },
+  ]
+
+  const totalCost = items.reduce((s, item) => s + item.unit_cost_inr, 0)
+
+  return {
+    telemetry: {
+      job_id: 'preset_satara_rural',
+      title: 'Satara Rural Village Corridor (70mai Real Feed)',
+      video_url: 'https://www.youtube.com/watch?v=oLV3XBCI_sQ',
+      gps_source: 'real',
+      synthetic_gps_fallback: false,
+      is_wet_or_low_vis: false,
+      summary: {
+        distance_km: 0.9,
+        duration_sec: 99,
+        avg_actual_speed_kmh: Number(avgActual.toFixed(1)),
+        avg_safe_speed_kmh: Number(avgSafe.toFixed(1)),
+        critical_seconds: criticalCount,
+        safety_score: safetyScore,
+        fallback_triggered_pct: 0,
+      },
+      timeline,
+    },
+    map: {
+      job_id: 'preset_satara_rural',
+      center: [17.2418, 74.0425],
+      segments,
+      blackspots,
+    },
+    interventions: {
+      job_id: 'preset_satara_rural',
+      total_estimated_cost_inr: totalCost,
+      items,
+    },
+  }
+}
+
 export const MOCK_AUDITS = {
-  'preset-nh48-day': buildAuditBundle({
-    job_id: 'preset-nh48-day',
-    title: 'NH-48 Krishnagiri–Hosur Ghat',
-    condition: 'day_rural',
-    corridor: MOCK_CORRIDORS[0],
-    gps_source: 'real',
-    synthetic_gps_fallback: false,
-    is_wet_or_low_vis: false,
-    distance_km: 5.4,
-    duration_sec: 120,
-    basePosted: 80,
-    baseActual: 70,
-  }),
+  preset_satara_rural: buildSataraRealAuditBundle(),
   'preset-ecr-night': buildAuditBundle({
     job_id: 'preset-ecr-night',
     title: 'ECR Mahabalipuram–Pondicherry',
@@ -551,13 +759,15 @@ export function createMockUploadJob(formData) {
   const assumedSpeed = Number(formData.get('assumed_speed_kmh') || 65)
   const isWet = String(formData.get('is_wet_or_low_vis')) === 'true'
   const videoFile = formData.get('video')
+  const externalVideoUrl = String(formData.get('video_url') || '').trim()
 
   const corridor = MOCK_CORRIDORS.find((c) => c.corridor_id === corridorId) || MOCK_CORRIDORS[0]
   const jobId = `audit-${Date.now().toString(36)}`
   const objectUrl =
-    videoFile && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+    externalVideoUrl ||
+    (videoFile && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
       ? URL.createObjectURL(videoFile)
-      : null
+      : null)
 
   const bundle = buildAuditBundle({
     job_id: jobId,
@@ -643,7 +853,7 @@ export function getMockJobStatus(jobId) {
 }
 
 export function getMockExportBundle(jobId) {
-  const audit = MOCK_AUDITS[jobId] || MOCK_AUDITS['preset-nh48-day']
+  const audit = MOCK_AUDITS[jobId] || MOCK_AUDITS.preset_satara_rural
   return {
     schema_version: '1.0',
     generated_at: new Date().toISOString(),

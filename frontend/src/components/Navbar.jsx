@@ -12,37 +12,21 @@ export default function Navbar({ activeTab, onTabChange, safetyScore, isDark, on
   return (
     <div className="fixed inset-x-0 top-3 z-50 px-5 print:hidden">
       <header className="mx-auto flex max-w-[1260px] items-center justify-between gap-2.5">
-        {/* Left Brand Pill (returns to LandingPage) */}
+        {/* Left Brand (unboxed logo + wordmark, returns to LandingPage) */}
         <button
           type="button"
           onClick={() => onTabChange('landing')}
           title="Return to Overview"
-          className="spatial-pill flex items-center gap-2 rounded-full px-3 py-1.5 text-left transition hover:scale-[1.02]"
+          className="flex items-center gap-2.5 text-left transition hover:opacity-90 focus:outline-none"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#18181B] dark:bg-white">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d="M2.5 13L6.2 3H9.8L13.5 13"
-                className="stroke-white dark:stroke-[#18181B]"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M8 5V7.5M8 10V12.5"
-                stroke="#D95D39"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-            </svg>
+          <img
+            src={BRAND.logo}
+            alt={BRAND.name}
+            className="h-9 w-auto object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.28)] sm:h-10"
+          />
+          <span className="text-[15px] font-bold tracking-tight text-[#111315] drop-shadow-[0_1px_2px_rgba(255,255,255,0.45)] dark:text-[#F4F4F5] dark:drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+            {BRAND.name}
           </span>
-          <div className="leading-tight">
-            <div className="text-[13px] font-bold tracking-tight text-[#111315] dark:text-[#F4F4F5]">
-              {BRAND.name}
-            </div>
-            <div className="hidden text-[9px] font-medium text-[#4B5563] dark:text-[#A1A1AA] sm:block">
-              CoERS DDHI
-            </div>
-          </div>
         </button>
 
         {/* Center Detached Circular / Pill Icon Dock */}
@@ -59,11 +43,10 @@ export default function Navbar({ activeTab, onTabChange, safetyScore, isDark, on
                 onClick={() => onTabChange(id)}
                 title={label}
                 aria-label={label}
-                className={`group flex h-8 items-center justify-center gap-1.5 rounded-full transition-all duration-200 ${
-                  isActive
-                    ? 'bg-[#18181B] px-3 text-white shadow-sm dark:bg-[#F4F4F5] dark:text-[#18181B]'
-                    : 'w-8 text-[#374151] hover:bg-black/[0.06] hover:text-[#111315] dark:text-[#D4D4D8] dark:hover:bg-white/10 dark:hover:text-white'
-                }`}
+                className={`group flex h-8 items-center justify-center gap-1.5 rounded-full transition-all duration-200 ${isActive
+                  ? 'bg-[#18181B] px-3 text-white shadow-sm dark:bg-[#F4F4F5] dark:text-[#18181B]'
+                  : 'w-8 text-[#374151] hover:bg-black/[0.06] hover:text-[#111315] dark:text-[#D4D4D8] dark:hover:bg-white/10 dark:hover:text-white'
+                  }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
                 {isActive && (
@@ -89,11 +72,10 @@ export default function Navbar({ activeTab, onTabChange, safetyScore, isDark, on
           </button>
 
           <div
-            className={`spatial-pill num-tab hidden h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold sm:flex ${
-              safetyScore != null
-                ? `${getScoreClasses(safetyScore)} dark:bg-zinc-950/50 dark:border-white/15 dark:text-[#F4F4F5]`
-                : 'text-[#374151] dark:text-[#D4D4D8]'
-            }`}
+            className={`spatial-pill num-tab hidden h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold sm:flex ${safetyScore != null
+              ? `${getScoreClasses(safetyScore)} dark:bg-zinc-950/50 dark:border-white/15 dark:text-[#F4F4F5]`
+              : 'text-[#374151] dark:text-[#D4D4D8]'
+              }`}
           >
             <span className="font-normal opacity-80">Score</span>
             <span className="text-xs font-bold">

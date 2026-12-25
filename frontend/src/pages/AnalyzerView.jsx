@@ -23,8 +23,10 @@ import {
 } from 'recharts'
 import { fetchAuditTelemetry, fetchPresets } from '../api/client.js'
 import { RiskPill } from '../components/StatusPill.jsx'
+import YouTubeSyncPlayer from '../components/YouTubeSyncPlayer.jsx'
 import {
   computeCriticalIntervals,
+  extractYouTubeId,
   findNearestTimelinePoint,
   formatDetectionLabel,
   formatSpeedMargin,
@@ -33,7 +35,7 @@ import {
 } from '../utils/formatters.js'
 
 const CLIP_LABELS = {
-  'preset-nh48-day': 'NH-48 Day Ghat',
+  preset_satara_rural: 'Satara Rural (70mai)',
   'preset-ecr-night': 'ECR Night Glare',
   'preset-nh44-rain': 'NH-44 Monsoon Rain',
 }
@@ -142,6 +144,7 @@ export default function AnalyzerView({
 
   const [currentTimeSec, setCurrentTimeSec] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
+  const [ytSeekTarget, setYtSeekTarget] = useState(null)
   const videoRef = useRef(null)
 
   useEffect(() => {
@@ -163,6 +166,7 @@ export default function AnalyzerView({
       setError(null)
       setIsPlaying(false)
       setCurrentTimeSec(0)
+      setYtSeekTarget(null)
       try {
         const data = await fetchAuditTelemetry(jobId)
         if (!active) return
@@ -182,10 +186,12 @@ export default function AnalyzerView({
 
   const timeline = useMemo(() => telemetry?.timeline || [], [telemetry])
   const durationSec = telemetry?.summary?.duration_sec || timeline[timeline.length - 1]?.t_sec || 0
-  const hasRealVideo = Boolean(telemetry?.video_url)
+  const youtubeId = useMemo(() => extractYouTubeId(telemetry?.video_url), [telemetry?.video_url])
+  const isYouTube = Boolean(youtubeId)
+  const hasRealVideo = Boolean(telemetry?.video_url) && !isYouTube
 
   useEffect(() => {
-    if (hasRealVideo || !isPlaying || durationSec <= 0) return
+    if (hasRealVideo || isYouTube || !isPlaying || durationSec <= 0) return
     const timer = setInterval(() => {
       setCurrentTimeSec((prev) => {
         if (prev + 1 >= durationSec) {
@@ -196,12 +202,14 @@ export default function AnalyzerView({
       })
     }, 500)
     return () => clearInterval(timer)
-  }, [hasRealVideo, isPlaying, durationSec])
+  }, [hasRealVideo, isYouTube, isPlaying, durationSec])
 
   function seekTo(sec) {
     const clamped = Math.max(0, Math.min(durationSec || 0, Number(sec) || 0))
     setCurrentTimeSec(clamped)
-    if (hasRealVideo && videoRef.current) {
+    if (isYouTube) {
+      setYtSeekTarget({ sec: clamped, id: Date.now() })
+    } else if (hasRealVideo && videoRef.current) {
       videoRef.current.currentTime = clamped
     }
   }
@@ -377,18 +385,30 @@ export default function AnalyzerView({
         <section className="spatial-card flex flex-col overflow-hidden rounded-3xl lg:col-span-6">
           <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-2 text-xs dark:border-white/10">
             <span className="font-semibold text-[#111315] dark:text-[#F4F4F5]">
-              Dashcam Stage {hasRealVideo ? '(Video)' : '(Replay)'}
+              Dashcam Stage {isYouTube ? '(YouTube Sync)' : hasRealVideo ? '(Video)' : '(Replay)'}
             </span>
             <span className="num-tab text-[11px] text-[#4B5563] dark:text-[#A1A1AA]">
               {activePoint ? `${activePoint.lat.toFixed(5)}, ${activePoint.lon.toFixed(5)}` : '—'}
             </span>
           </div>
 
-          {hasRealVideo ? (
+          {isYouTube ? (
+            <div className="h-[314px] w-full bg-[#14161B]">
+              <YouTubeSyncPlayer
+                url={telemetry.video_url}
+                seekTime={ytSeekTarget}
+                onTimeUpdate={setCurrentTimeSec}
+              />
+            </div>
+          ) : hasRealVideo ? (
             <video
+              key={telemetry.video_url}
               ref={videoRef}
               src={telemetry.video_url}
               controls
+              playsInline
+              muted
+              preload="metadata"
               className="h-[270px] w-full bg-[#14161B] object-contain"
               onTimeUpdate={(e) => setCurrentTimeSec(e.currentTarget.currentTime)}
               onSeeked={(e) => setCurrentTimeSec(e.currentTarget.currentTime)}
@@ -443,41 +463,43 @@ export default function AnalyzerView({
             </div>
           )}
 
-          {/* Compact Transport Bar */}
-          <div className="flex items-center gap-2.5 bg-[#141519] px-3.5 py-2 text-white">
-            <button
-              type="button"
-              onClick={togglePlayPause}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#111315] transition hover:bg-[#F3F2EE]"
-              aria-label={isPlaying ? 'Pause' : 'Play'}
-            >
-              {isPlaying ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlaying(false)
-                seekTo(0)
-              }}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/20 text-[#E4E4E7] transition hover:bg-white/10"
-              aria-label="Reset"
-            >
-              <RotateCcw className="h-3 w-3" />
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={durationSec || 1}
-              step={1}
-              value={Math.min(durationSec || 1, currentTimeSec)}
-              onChange={(e) => seekTo(Number(e.target.value))}
-              aria-label="Timeline scrubber"
-              className="w-full cursor-pointer accent-[#D95D39]"
-            />
-            <span className="num-tab shrink-0 text-[11px] text-[#D4D4D8]">
-              {formatTimeSec(currentTimeSec)} / {formatTimeSec(durationSec)}
-            </span>
-          </div>
+          {/* Compact Transport Bar (hidden for YouTube since YT provides native controls) */}
+          {!isYouTube && (
+            <div className="flex items-center gap-2.5 bg-[#141519] px-3.5 py-2 text-white">
+              <button
+                type="button"
+                onClick={togglePlayPause}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#111315] transition hover:bg-[#F3F2EE]"
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+              >
+                {isPlaying ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPlaying(false)
+                  seekTo(0)
+                }}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/20 text-[#E4E4E7] transition hover:bg-white/10"
+                aria-label="Reset"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={durationSec || 1}
+                step={1}
+                value={Math.min(durationSec || 1, currentTimeSec)}
+                onChange={(e) => seekTo(Number(e.target.value))}
+                aria-label="Timeline scrubber"
+                className="w-full cursor-pointer accent-[#D95D39]"
+              />
+              <span className="num-tab shrink-0 text-[11px] text-[#D4D4D8]">
+                {formatTimeSec(currentTimeSec)} / {formatTimeSec(durationSec)}
+              </span>
+            </div>
+          )}
         </section>
 
         {/* Right: Compact Score Ring + 4 Tight KPIs + Scrollable Incident Log */}

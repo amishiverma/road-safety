@@ -145,6 +145,22 @@ export function computeCriticalIntervals(timeline) {
   return intervals
 }
 
+export function extractYouTubeId(url) {
+  if (!url || typeof url !== 'string') return null
+  const trimmed = url.trim()
+  const patterns = [
+    /(?:youtube\.com\/watch\?.*v=)([a-zA-Z0-9_-]{11})/,
+    /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+    /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+  ]
+  for (const re of patterns) {
+    const match = trimmed.match(re)
+    if (match && match[1]) return match[1]
+  }
+  return null
+}
+
 export function findNearestTimelinePoint(timeline, tSec) {
   if (!Array.isArray(timeline) || timeline.length === 0) return null
   let best = timeline[0]

@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ArrowDown, ArrowRight } from 'lucide-react'
+import SpeedDialHud from '../components/SpeedDialHud.jsx'
 import { BRAND } from '../config/brand.js'
 import { HERO_FRAMES, getHeroFrameUrl } from '../config/heroFrames.js'
 
@@ -103,7 +104,6 @@ export default function LandingPage({ onLaunchAudit, onExploreDemo }) {
   })
 
   const frameMotion = useTransform(smoothProgress, [0, 1], [1, HERO_FRAMES.TOTAL_FRAMES])
-  const progressBarScaleX = useTransform(smoothProgress, [0, 1], [0, 1])
 
   const renderFrame = useCallback((frameIndex) => {
     const canvas = canvasRef.current
@@ -306,19 +306,15 @@ export default function LandingPage({ onLaunchAudit, onExploreDemo }) {
 
         {/* Minimal Floating Top Bar (Brand + Skip/Enter CTA) */}
         <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
-          <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/35 px-3.5 py-2 backdrop-blur-xl">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M2.5 13L6.2 3H9.8L13.5 13"
-                  stroke="#161618"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-                <path d="M8 5V7.5M8 10V12.5" stroke="#D95D39" strokeWidth="1.9" strokeLinecap="round" />
-              </svg>
+          <div className="flex items-center gap-3">
+            <img
+              src={BRAND.logo}
+              alt={BRAND.name}
+              className="h-12 w-auto object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.55)] sm:h-14"
+            />
+            <span className="text-lg font-bold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] sm:text-xl">
+              {BRAND.name}
             </span>
-            <span className="text-sm font-semibold tracking-tight text-white">{BRAND.name}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -339,8 +335,8 @@ export default function LandingPage({ onLaunchAudit, onExploreDemo }) {
           </div>
         </div>
 
-        {/* Center Editorial Story Beats (4 Acts) */}
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 sm:px-10">
+        {/* Center Editorial Story Beats (4 Acts) — padded bottom so CTAs clear Speed Dial HUD */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pb-28 sm:px-10">
           <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center">
             <AnimatePresence mode="wait">
               <motion.div
@@ -407,42 +403,29 @@ export default function LandingPage({ onLaunchAudit, onExploreDemo }) {
           </div>
         </div>
 
-        {/* Bottom Scroll Prompt (Act 1) & Curved Progress HUD */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-4 px-6 pb-6 sm:pb-8">
+        {/* Bottom Scroll Prompt (Act 1) & Animated Automotive Speed Dial HUD */}
+        <div className="pointer-events-none absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2.5">
           <AnimatePresence>
             {currentAct.showScrollPrompt && (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
+                exit={{ opacity: 0, y: 6 }}
                 transition={{ duration: 0.35 }}
-                className="flex flex-col items-center gap-1.5 text-xs font-medium text-white/80"
+                className="flex items-center gap-1.5 text-xs font-medium text-white/80"
               >
                 <span>Scroll to trace the corridor</span>
                 <motion.span
-                  animate={{ y: [0, 5, 0] }}
+                  animate={{ y: [0, 4, 0] }}
                   transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  <ArrowDown className="h-4 w-4 text-white/90" />
+                  <ArrowDown className="h-3.5 w-3.5 text-white/90" />
                 </motion.span>
               </motion.div>
             )}
           </AnimatePresence>
 
-          <div className="flex w-full max-w-md items-center gap-3.5 rounded-full border border-white/15 bg-black/40 px-4 py-2.5 backdrop-blur-xl">
-            <span className="num-tab shrink-0 text-xs font-semibold text-white">
-              {currentAct.num} / 04
-            </span>
-            <div className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/20">
-              <motion.div
-                style={{ scaleX: progressBarScaleX, transformOrigin: '0% 50%' }}
-                className="absolute inset-0 bg-[#D95D39]"
-              />
-            </div>
-            <span className="shrink-0 text-xs font-medium text-white/80">
-              {currentAct.label}
-            </span>
-          </div>
+          <SpeedDialHud smoothProgress={smoothProgress} activeAct={activeAct} />
         </div>
       </div>
     </div>
