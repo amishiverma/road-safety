@@ -1,0 +1,355 @@
+{
+  "job_id": "preset_02_night_glare",
+  "title": "NH-48 Mumbai-Pune (Night Glare)",
+  "condition": "night_glare",
+  "distance_km": 1.759,
+  "duration_sec": 10,
+  "thumbnail_url": "/static/presets/preset_02_night_glare_thumb.jpg",
+  "video_url": "/static/presets/preset_02_night_glare.mp4",
+  "gps_source": "interpolated",
+  "synthetic_gps_fallback": true,
+  "summary": {
+    "distance_km": 1.759,
+    "duration_sec": 10,
+    "avg_actual_speed_kmh": 68.6,
+    "avg_safe_speed_kmh": 45.8,
+    "critical_seconds": 7,
+    "safety_score": 25,
+    "fallback_triggered_pct": 100.0,
+    "synthetic_gps_fallback": true
+  },
+  "timeline": [
+    {
+      "t_sec": 0,
+      "lat": 18.75,
+      "lon": 73.4,
+      "actual_speed_kmh": 58.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 1,
+      "lat": 18.751222,
+      "lon": 73.401333,
+      "actual_speed_kmh": 58.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 2,
+      "lat": 18.752444,
+      "lon": 73.402667,
+      "actual_speed_kmh": 74.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 42.4,
+      "curve_radius_m": 115.0,
+      "visibility_score": 32,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 3,
+      "lat": 18.753667,
+      "lon": 73.404,
+      "actual_speed_kmh": 74.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 42.4,
+      "curve_radius_m": 115.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 4,
+      "lat": 18.754889,
+      "lon": 73.405333,
+      "actual_speed_kmh": 74.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 42.4,
+      "curve_radius_m": 115.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 5,
+      "lat": 18.756111,
+      "lon": 73.406667,
+      "actual_speed_kmh": 74.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 42.4,
+      "curve_radius_m": 115.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 6,
+      "lat": 18.757333,
+      "lon": 73.408,
+      "actual_speed_kmh": 58.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 32,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 7,
+      "lat": 18.758556,
+      "lon": 73.409333,
+      "actual_speed_kmh": 72.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 45.1,
+      "curve_radius_m": 130.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 8,
+      "lat": 18.759778,
+      "lon": 73.410667,
+      "actual_speed_kmh": 72.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 45.1,
+      "curve_radius_m": 130.0,
+      "visibility_score": 33,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 9,
+      "lat": 18.761,
+      "lon": 73.412,
+      "actual_speed_kmh": 72.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 45.1,
+      "curve_radius_m": 130.0,
+      "visibility_score": 32,
+      "condition": "night_glare",
+      "cv_confidence": 0.25,
+      "fallback_active": true,
+      "synthetic_gps_fallback": true,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    }
+  ],
+  "segments": [
+    {
+      "coords": [
+        [
+          18.75,
+          73.4
+        ],
+        [
+          18.751222,
+          73.401333
+        ]
+      ],
+      "risk_level": "CAUTION",
+      "t_sec": 1
+    },
+    {
+      "coords": [
+        [
+          18.751222,
+          73.401333
+        ],
+        [
+          18.752444,
+          73.402667
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 2
+    },
+    {
+      "coords": [
+        [
+          18.752444,
+          73.402667
+        ],
+        [
+          18.753667,
+          73.404
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 3
+    },
+    {
+      "coords": [
+        [
+          18.753667,
+          73.404
+        ],
+        [
+          18.754889,
+          73.405333
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 4
+    },
+    {
+      "coords": [
+        [
+          18.754889,
+          73.405333
+        ],
+        [
+          18.756111,
+          73.406667
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 5
+    },
+    {
+      "coords": [
+        [
+          18.756111,
+          73.406667
+        ],
+        [
+          18.757333,
+          73.408
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 6
+    },
+    {
+      "coords": [
+        [
+          18.757333,
+          73.408
+        ],
+        [
+          18.758556,
+          73.409333
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 7
+    },
+    {
+      "coords": [
+        [
+          18.758556,
+          73.409333
+        ],
+        [
+          18.759778,
+          73.410667
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 8
+    },
+    {
+      "coords": [
+        [
+          18.759778,
+          73.410667
+        ],
+        [
+          18.761,
+          73.412
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 9
+    }
+  ],
+  "center": [
+    18.7555,
+    73.406
+  ],
+  "blackspots": [
+    {
+      "blackspot_id": "bs_01",
+      "lat": 18.752444,
+      "lon": 73.402667,
+      "start_sec": 2,
+      "end_sec": 5,
+      "peak_speed_excess_kmh": 31.6,
+      "primary_cause": "SHARP_CURVE_AND_NIGHT_GLARE",
+      "severity": "CRITICAL",
+      "description": "Sharp Curve And Night Glare from 2s to 5s (peak excess +31.6 km/h over safe speed).",
+      "snapshot_url": "/static/presets/preset_02_night_glare_bs_01.jpg"
+    },
+    {
+      "blackspot_id": "bs_02",
+      "lat": 18.758556,
+      "lon": 73.409333,
+      "start_sec": 7,
+      "end_sec": 9,
+      "peak_speed_excess_kmh": 26.9,
+      "primary_cause": "SHARP_CURVE_AND_NIGHT_GLARE",
+      "severity": "CRITICAL",
+      "description": "Sharp Curve And Night Glare from 7s to 9s (peak excess +26.9 km/h over safe speed).",
+      "snapshot_url": "/static/presets/preset_02_night_glare_bs_02.jpg"
+    }
+  ]
+}

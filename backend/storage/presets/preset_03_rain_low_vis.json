@@ -1,0 +1,339 @@
+{
+  "job_id": "preset_03_rain_low_vis",
+  "title": "SH-1 Kerala (Monsoon Rain)",
+  "condition": "rain_low_vis",
+  "distance_km": 1.641,
+  "duration_sec": 10,
+  "thumbnail_url": "/static/presets/preset_03_rain_low_vis_thumb.jpg",
+  "video_url": "/static/presets/preset_03_rain_low_vis.mp4",
+  "gps_source": "real",
+  "synthetic_gps_fallback": false,
+  "summary": {
+    "distance_km": 1.641,
+    "duration_sec": 10,
+    "avg_actual_speed_kmh": 60.0,
+    "avg_safe_speed_kmh": 47.6,
+    "critical_seconds": 5,
+    "safety_score": 43,
+    "fallback_triggered_pct": 100.0,
+    "synthetic_gps_fallback": false
+  },
+  "timeline": [
+    {
+      "t_sec": 0,
+      "lat": 9.9312,
+      "lon": 76.2673,
+      "actual_speed_kmh": 52.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 1,
+      "lat": 9.932289,
+      "lon": 76.268544,
+      "actual_speed_kmh": 52.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 2,
+      "lat": 9.933378,
+      "lon": 76.269789,
+      "actual_speed_kmh": 52.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 3,
+      "lat": 9.934467,
+      "lon": 76.271033,
+      "actual_speed_kmh": 68.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 44.2,
+      "curve_radius_m": 125.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 4,
+      "lat": 9.935556,
+      "lon": 76.272278,
+      "actual_speed_kmh": 68.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 44.2,
+      "curve_radius_m": 125.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 5,
+      "lat": 9.936644,
+      "lon": 76.273522,
+      "actual_speed_kmh": 68.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 44.2,
+      "curve_radius_m": 125.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 6,
+      "lat": 9.937733,
+      "lon": 76.274767,
+      "actual_speed_kmh": 68.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 44.2,
+      "curve_radius_m": 125.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 7,
+      "lat": 9.938822,
+      "lon": 76.276011,
+      "actual_speed_kmh": 68.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 44.2,
+      "curve_radius_m": 125.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [
+        "no_sign_warning"
+      ],
+      "risk_level": "CRITICAL"
+    },
+    {
+      "t_sec": 8,
+      "lat": 9.939911,
+      "lon": 76.277256,
+      "actual_speed_kmh": 52.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [],
+      "risk_level": "CAUTION"
+    },
+    {
+      "t_sec": 9,
+      "lat": 9.941,
+      "lon": 76.2785,
+      "actual_speed_kmh": 52.0,
+      "posted_speed_kmh": 60.0,
+      "safe_speed_kmh": 51.0,
+      "curve_radius_m": 900.0,
+      "visibility_score": 39,
+      "condition": "rain_low_vis",
+      "cv_confidence": 0.26,
+      "fallback_active": true,
+      "synthetic_gps_fallback": false,
+      "detections": [],
+      "risk_level": "CAUTION"
+    }
+  ],
+  "segments": [
+    {
+      "coords": [
+        [
+          9.9312,
+          76.2673
+        ],
+        [
+          9.932289,
+          76.268544
+        ]
+      ],
+      "risk_level": "CAUTION",
+      "t_sec": 1
+    },
+    {
+      "coords": [
+        [
+          9.932289,
+          76.268544
+        ],
+        [
+          9.933378,
+          76.269789
+        ]
+      ],
+      "risk_level": "CAUTION",
+      "t_sec": 2
+    },
+    {
+      "coords": [
+        [
+          9.933378,
+          76.269789
+        ],
+        [
+          9.934467,
+          76.271033
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 3
+    },
+    {
+      "coords": [
+        [
+          9.934467,
+          76.271033
+        ],
+        [
+          9.935556,
+          76.272278
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 4
+    },
+    {
+      "coords": [
+        [
+          9.935556,
+          76.272278
+        ],
+        [
+          9.936644,
+          76.273522
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 5
+    },
+    {
+      "coords": [
+        [
+          9.936644,
+          76.273522
+        ],
+        [
+          9.937733,
+          76.274767
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 6
+    },
+    {
+      "coords": [
+        [
+          9.937733,
+          76.274767
+        ],
+        [
+          9.938822,
+          76.276011
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 7
+    },
+    {
+      "coords": [
+        [
+          9.938822,
+          76.276011
+        ],
+        [
+          9.939911,
+          76.277256
+        ]
+      ],
+      "risk_level": "CRITICAL",
+      "t_sec": 8
+    },
+    {
+      "coords": [
+        [
+          9.939911,
+          76.277256
+        ],
+        [
+          9.941,
+          76.2785
+        ]
+      ],
+      "risk_level": "CAUTION",
+      "t_sec": 9
+    }
+  ],
+  "center": [
+    9.9361,
+    76.2729
+  ],
+  "blackspots": [
+    {
+      "blackspot_id": "bs_01",
+      "lat": 9.934467,
+      "lon": 76.271033,
+      "start_sec": 3,
+      "end_sec": 7,
+      "peak_speed_excess_kmh": 23.8,
+      "primary_cause": "SHARP_CURVE_OVERSPEED",
+      "severity": "CRITICAL",
+      "description": "Sharp Curve Overspeed from 3s to 7s (peak excess +23.8 km/h over safe speed).",
+      "snapshot_url": "/static/presets/preset_03_rain_low_vis_bs_01.jpg"
+    }
+  ]
+}

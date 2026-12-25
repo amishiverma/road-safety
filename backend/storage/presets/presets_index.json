@@ -1,0 +1,29 @@
+[
+  {
+    "job_id": "preset_01_day_rural",
+    "title": "NH-16 Rural Odisha (Curve)",
+    "condition": "day_rural",
+    "distance_km": 1.288,
+    "duration_sec": 10,
+    "thumbnail_url": "/static/presets/preset_01_day_rural_thumb.jpg",
+    "gps_source": "real"
+  },
+  {
+    "job_id": "preset_02_night_glare",
+    "title": "NH-48 Mumbai-Pune (Night Glare)",
+    "condition": "night_glare",
+    "distance_km": 1.759,
+    "duration_sec": 10,
+    "thumbnail_url": "/static/presets/preset_02_night_glare_thumb.jpg",
+    "gps_source": "interpolated"
+  },
+  {
+    "job_id": "preset_03_rain_low_vis",
+    "title": "SH-1 Kerala (Monsoon Rain)",
+    "condition": "rain_low_vis",
+    "distance_km": 1.641,
+    "duration_sec": 10,
+    "thumbnail_url": "/static/presets/preset_03_rain_low_vis_thumb.jpg",
+    "gps_source": "real"
+  }
+]
