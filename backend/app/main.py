@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for the Vega-Audit backend."""
+"""FastAPI entrypoint for the SurakshaTrace backend."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Vega-Audit API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="SurakshaTrace API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
