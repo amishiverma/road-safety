@@ -10,10 +10,10 @@
 
 | Deliverable | Link |
 | :--- | :--- |
-| **Demo Video** | [Add Demo Video Link](https://drive.google.com/file/d/1jy9b-eZZw8YHTpB_6eLkG4ECW20twW6k/view?usp=drive_link) |
-| **Pitch Deck** | [Add Pitch Deck Link](https://drive.google.com/file/d/1v8pxLNDkEVlMzBtGszW02N0SQcsqbL6D/view?usp=drive_link) |
-| **Idea Submission (Card 01)** | [External Link](https://drive.google.com/file/d/1yyDYBJTy2sYnNgw2ber2Z4KqWYGvg-Iy/view?usp=drive_link) |
-| **Live MVP** | [Add Live MVP Link](https://road-safety-pi.vercel.app) |
+| **Idea Submission** | [Link](https://drive.google.com/file/d/1yyDYBJTy2sYnNgw2ber2Z4KqWYGvg-Iy/view?usp=drive_link) |
+| **Demo Video** | [Link](https://drive.google.com/file/d/1jy9b-eZZw8YHTpB_6eLkG4ECW20twW6k/view?usp=drive_link) |
+| **Pitch Deck** | [Link](https://drive.google.com/file/d/1v8pxLNDkEVlMzBtGszW02N0SQcsqbL6D/view?usp=drive_link) |
+| **Live MVP** | [Link](https://road-safety-pi.vercel.app) |
 
 ---
 
